@@ -46,6 +46,12 @@ Die Anmeldung verlangt eine **bestätigte E-Mail-Adresse**. Ohne SMTP-Server (wi
 
 In `Development` werden die Migrationen automatisch angewendet. Die API-Adresse der Oberfläche steht in `CleanArchitecture.Presentation.UI/wwwroot/appsettings.json` (`Api:BaseUrl`, hier `http://127.0.0.1:5000`; ein Release-Build braucht HTTPS). Unter macOS belegt AirPlay den Port 5000 auf allen Adressen; die API an `localhost` zu binden (wie oben) setzt sich dagegen durch, ein Aufruf mit `curl localhost` kann trotzdem beim AirPlay-Dienst landen (Antwort 403) – dann `127.0.0.1` verwenden. Alternativ startet `CleanArchitecture.AppHost` (.NET Aspire) PostgreSQL (mit pgAdmin) und die API gemeinsam; die Oberfläche läuft weiterhin separat.
 
+### LM Studio (optional, Epic 11)
+
+Der AppHost bindet [LM Studio](https://lmstudio.ai) als externen Dienst ein und prüft dessen Server (`/v1/models`). Aspire startet LM Studio nicht selbst: das Modell laden (`lms load llama-3.2-3b-instruct`) und den lokalen Server einschalten (`lms server start`, Standard `http://localhost:1234`). Ohne laufenden Server zeigt die Ressource `lmstudio` „Unhealthy“, die API startet trotzdem. „Healthy“ heißt nur, dass der Server antwortet, nicht dass ein Modell geladen ist.
+
+Adresse und Modellname stehen als Parameter in `CleanArchitecture.AppHost/appsettings.json` (`lmstudio-url` ohne Pfad, `lmstudio-model`) und lassen sich mit `Parameters__lmstudio-url` / `Parameters__lmstudio-model` überschreiben. Die API erhält sie als `Llm__Endpoint` (mit `/v1`) und `Llm__Model`; **ausgewertet werden diese Werte noch nicht** (Tipps sind noch nicht umgesetzt, siehe [ADR 0008](docs/adr/0008-lokales-llm-lm-studio.md)).
+
 ## Tests und CI
 
 ```bash
@@ -54,7 +60,7 @@ dotnet test --project Tests/CleanArchitecture.UI.Tests     # Blazor-Komponenten 
 dotnet test --project Tests/CleanArchitecture.Maui.Tests   # MAUI-Core und statischer XAML-Zugänglichkeitstest
 ```
 
-Der GitHub-Workflow `CI` (Pflicht-Check für `main`) baut, führt alle Tests aus, lädt Testergebnisse als Artefakt hoch und bricht bei Paketen mit hoher oder kritischer Schwachstelle ab; neue Pushes brechen laufende Läufe derselben Branch ab. Der Job `A11y` (kein Pflicht-Check) startet API und Oberfläche und prüft jede Seite mit axe-core und Playwright in Hell/Dunkel, Deutsch/Englisch und bei 1280, 375 und 320 px (`Tests/a11y/check.mjs`). Nach erfolgreicher CI veröffentlicht `CD` das Container-Image (siehe unten). Details: `UserStories/specs/ci.openspec.md`.
+Der GitHub-Workflow `CI` (Pflicht-Check für `main`) baut, führt alle Tests aus, lädt Testergebnisse als Artefakt hoch und bricht bei Paketen mit hoher oder kritischer Schwachstelle ab; neue Pushes brechen laufende Läufe derselben Branch ab. Der Job `A11y` (ebenfalls Pflicht-Check) startet API und Oberfläche und prüft jede Seite, auch die ohne Anmeldung, mit axe-core und Playwright in Hell/Dunkel, Deutsch/Englisch und bei 1280, 375 und 320 px (`Tests/a11y/check.mjs`). Nach erfolgreicher CI veröffentlicht `CD` das Container-Image (siehe unten). Details: `UserStories/specs/ci.openspec.md`.
 
 ## Oberfläche (Blazor WebAssembly)
 
