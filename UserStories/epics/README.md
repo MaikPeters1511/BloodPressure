@@ -14,6 +14,7 @@ Jede Epic ist eine OpenSpec-Change-Spec (Status `proposed`) mit User Stories, SH
 | 6 | Erinnerungen und Warnungen | 5 | 1, 4 | [epic-06](epic-06-erinnerungen-warnungen.openspec.md) |
 | 10 | Geräteimport (Apple Health, Health Connect, Samsung Health) | 5 | 1, 3 | [epic-10](epic-10-geraeteimport.openspec.md) |
 | 9 | KI-Zusammenfassung | 6 | 1, 4 | [epic-09](epic-09-ki-zusammenfassung.openspec.md) |
+| 11 | Persönliche Tipps mit lokalem LLM (LM Studio, Llama 3.2) in Aspire | 6 | 1, 4, (9) | [epic-11](epic-11-lokale-ki-tipps.openspec.md) |
 
 ## Empfohlene Reihenfolge
 1. **Epic 1** (Grundlage und Datenschutz), parallel **Epic 3** und der Postgres-Teil von **Epic 7** (unabhängig).
