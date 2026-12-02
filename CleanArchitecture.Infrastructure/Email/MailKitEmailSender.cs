@@ -1,4 +1,5 @@
 using System.Net;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.AspNetCore.Identity;
@@ -71,7 +72,7 @@ public sealed class MailKitEmailSender(IOptions<EmailOptions> options) : IEmailS
             await client.AuthenticateAsync(settings.Smtp.User, settings.Smtp.Password);
         }
 
-        await client.SendAsync(message);
+        await client.SendAsync(new SendRequest(message));
         await client.DisconnectAsync(quit: true);
     }
 }
