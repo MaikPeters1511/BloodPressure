@@ -186,7 +186,7 @@ public static class ApiExceptions
             RequestMessage = request,
             Content = new StringContent(json ?? "", Encoding.UTF8, json is null ? "text/plain" : "application/problem+json")
         };
-        return ApiException.Create(request, HttpMethod.Get, response, new RefitSettings()).GetAwaiter().GetResult();
+        return ApiException.Create(request, HttpMethod.Get, response, RefitSettings.ForJsonContext(ContractsJsonContext.Default)).GetAwaiter().GetResult();
     }
 
     /// <summary>401 wie die Login-API: <c>detail</c> ist "NotAllowed" (E-Mail unbestätigt) oder "Failed" (Zugangsdaten falsch).</summary>

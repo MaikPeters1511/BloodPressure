@@ -7,8 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
-        <PackageReference Include="Refit.Reflection" Version="16.4.0" />
+        <PackageReference Include="Refit.HttpClientFactory" Version="17.1.0" />
+        <PackageReference Include="Refit.Reflection" Version="17.1.0" />
     </ItemGroup>
 
 </Project>
