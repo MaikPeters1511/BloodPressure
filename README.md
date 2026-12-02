@@ -119,7 +119,7 @@ Konfiguration nur über Umgebungsvariablen:
 | `Email__Smtp__User`, `Email__Smtp__Password` | Zugangsdaten des SMTP-Servers (nur über Secrets/Umgebung, nie im Repository) |
 | `Email__Smtp__Tls` | `Auto` (Standard), `StartTls`, `SslOnConnect` oder `None` (nur lokal) |
 | `Email__From`, `Email__FromName` | Absenderadresse (erforderlich) und Anzeigename |
-| `Email__ConfirmationBaseUrl` | Adresse der Seite `/confirm-email` des Blazor-UI (z. B. `https://app.example.org/confirm-email`); ohne Angabe zeigt der Link auf den API-Endpunkt |
+| `Email__ConfirmationBaseUrl` | Adresse der Seite `/confirm-email` des Blazor-UI (z. B. `https://app.example.org/confirm-email`). **In Produktion erforderlich** und muss eine absolute `https`-Adresse sein, sonst startet die API nicht. In Entwicklung ohne Angabe zeigt der Link auf den API-Endpunkt. |
 | `AllowedHosts` | Erlaubte Hostnamen, durch Semikolon getrennt (z. B. `api.example.org`). Im Image steht `*`; im Betrieb auf die echten Hostnamen setzen. |
 | `Auth__PasswordMinLength` | Mindestlänge neuer Passwörter (Standard 12) |
 | `Auth__AccessTokenMinutes` | Lebensdauer des Access-Tokens in Minuten (Standard 30) |

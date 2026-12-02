@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace CleanArchitecture.Infrastructure.Email;
 
@@ -8,11 +9,13 @@ namespace CleanArchitecture.Infrastructure.Email;
 /// in Produktion ist der Start ohne SMTP-Konfiguration nicht möglich (siehe <see cref="EmailServiceCollectionExtensions"/>).
 /// Der Link enthält ein Einmal-Token und darf deshalb nicht in produktiven Logs landen.
 /// </summary>
-public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger) : IEmailSender<IdentityUser>
+public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger, IOptions<EmailOptions> options) : IEmailSender<IdentityUser>
 {
     public Task SendConfirmationLinkAsync(IdentityUser user, string email, string confirmationLink)
     {
-        logger.LogWarning("E-Mail nicht versendet (kein SMTP-Server konfiguriert). Bestätigungslink für {Email}: {Link}", email, confirmationLink);
+        // Derselbe Link wie in der echten Mail: auf die Blazor-Seite, wenn sie konfiguriert ist, sonst auf die API (HTML-dekodiert).
+        var link = MailKitEmailSender.BuildConfirmationLink(confirmationLink, options.Value.ConfirmationBaseUrl);
+        logger.LogWarning("E-Mail nicht versendet (kein SMTP-Server konfiguriert). Bestätigungslink für {Email}: {Link}", email, link);
         return Task.CompletedTask;
     }
 
