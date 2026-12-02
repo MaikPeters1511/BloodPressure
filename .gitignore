@@ -1125,3 +1125,6 @@ TestResults/
 # a11y-Prüfung
 Tests/a11y/a11y-results.json
 Tests/a11y/a11y-failure.png
+
+# macOS
+.DS_Store
