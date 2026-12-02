@@ -28,6 +28,13 @@
                        MinimumHeightRequest="44"
                        SemanticProperties.Description="{loc:Translate Login_Password}"
                        ReturnCommand="{Binding LoginCommand}" />
+
+                <Label Text="{loc:Translate Login_InviteCode}" />
+                <Entry Text="{Binding InviteCode}"
+                       AutomationId="InviteCodeEntry"
+                       MinimumHeightRequest="44"
+                       SemanticProperties.Description="{loc:Translate Login_InviteCode}"
+                       SemanticProperties.Hint="{loc:Translate Login_InviteCodeHint}" />
             </VerticalStackLayout>
 
             <!-- Zweiter Schritt: Code aus der Authenticator-App oder Wiederherstellungscode -->
@@ -96,6 +103,14 @@
                     AutomationId="RegisterButton"
                     MinimumHeightRequest="44"
                     Style="{StaticResource OutlineButton}" />
+            <Button Text="{loc:Translate Login_Forgot}"
+                    Command="{Binding ForgotPasswordCommand}"
+                    IsVisible="{Binding IsCredentialsStep}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                    AutomationId="ForgotPasswordButton"
+                    MinimumHeightRequest="44"
+                    Style="{StaticResource OutlineButton}"
+                    SemanticProperties.Hint="{loc:Translate Login_ForgotDescription}" />
             <Button Text="{loc:Translate Login_Back}"
                     Command="{Binding BackCommand}"
                     IsVisible="{Binding RequiresTwoFactor}"

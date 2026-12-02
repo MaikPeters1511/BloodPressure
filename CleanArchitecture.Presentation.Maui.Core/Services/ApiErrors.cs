@@ -35,6 +35,11 @@ public static class ApiErrors
     /// </summary>
     public static Task<bool> IsLockedOutAsync(ApiException exception) => HasDetailAsync(exception, "LockedOut");
 
+    /// <summary>
+    /// <c>true</c>, wenn die Registrierung (400) am fehlenden oder falschen Einladungscode scheitert (<c>detail</c> genau "InviteCodeInvalid").
+    /// </summary>
+    public static Task<bool> IsInviteCodeInvalidAsync(ApiException exception) => HasDetailAsync(exception, "InviteCodeInvalid");
+
     private static async Task<bool> HasDetailAsync(ApiException exception, string detail)
     {
         try

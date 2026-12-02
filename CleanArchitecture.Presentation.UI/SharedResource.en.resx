@@ -166,4 +166,21 @@
   <data name="TwoFactor_RecoveryHint" xml:space="preserve"><value>Save them now; they will not be shown again. Each code works only once and helps if you lose access to the authenticator app.</value></data>
   <data name="TwoFactor_RecoveryDone" xml:space="preserve"><value>I have saved the codes</value></data>
   <data name="Culture_Name" xml:space="preserve"><value>en</value></data>
+  <data name="Login_Forgot" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="Login_InviteCode" xml:space="preserve"><value>Invitation code (if required)</value></data>
+  <data name="Login_InviteInvalid" xml:space="preserve"><value>The invitation code is missing or invalid.</value></data>
+  <data name="ForgotPassword_Title" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="ForgotPassword_Intro" xml:space="preserve"><value>Enter the email address of your account. We will send you a link to set a new password.</value></data>
+  <data name="ForgotPassword_Submit" xml:space="preserve"><value>Send link</value></data>
+  <data name="ForgotPassword_Sent" xml:space="preserve"><value>If an account exists for this address, we have sent you an email.</value></data>
+  <data name="ForgotPassword_ToLogin" xml:space="preserve"><value>Back to sign in</value></data>
+  <data name="ResetPassword_Title" xml:space="preserve"><value>Set a new password</value></data>
+  <data name="ResetPassword_New" xml:space="preserve"><value>New password</value></data>
+  <data name="ResetPassword_Repeat" xml:space="preserve"><value>Repeat new password</value></data>
+  <data name="ResetPassword_Submit" xml:space="preserve"><value>Save password</value></data>
+  <data name="ResetPassword_Mismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="ResetPassword_Success" xml:space="preserve"><value>Password changed. You can now sign in.</value></data>
+  <data name="ResetPassword_Invalid" xml:space="preserve"><value>The link is invalid or has expired.</value></data>
+  <data name="ResetPassword_RequestNew" xml:space="preserve"><value>Request a new link</value></data>
+  <data name="ResetPassword_ToLogin" xml:space="preserve"><value>Go to sign in</value></data>
 </root>

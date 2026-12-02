@@ -24,10 +24,32 @@ public sealed class FakeAuthApi : IAuthApi
     public List<string> Calls { get; } = [];
     public List<LoginRequest> LoginRequests { get; } = [];
 
-    public Task RegisterAsync(CredentialsRequest request, CancellationToken cancellationToken = default)
+    /// <summary>Einladungscodes der Registrierungsaufrufe (<c>null</c>, wenn keiner mitgeschickt wurde).</summary>
+    public List<string?> InviteCodes { get; } = [];
+    public Func<ForgotPasswordRequest, Task>? OnForgotPassword { get; set; }
+    public Func<ResetPasswordRequest, Task>? OnResetPassword { get; set; }
+    public List<string> ForgotPasswordEmails { get; } = [];
+    public List<ResetPasswordRequest> ResetRequests { get; } = [];
+
+    public Task RegisterAsync(CredentialsRequest request, string? inviteCode = null, CancellationToken cancellationToken = default)
     {
         Calls.Add("register");
+        InviteCodes.Add(inviteCode);
         return OnRegister?.Invoke(request) ?? Task.CompletedTask;
+    }
+
+    public Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        Calls.Add("forgotPassword");
+        ForgotPasswordEmails.Add(request.Email);
+        return OnForgotPassword?.Invoke(request) ?? Task.CompletedTask;
+    }
+
+    public Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        Calls.Add("resetPassword");
+        ResetRequests.Add(request);
+        return OnResetPassword?.Invoke(request) ?? Task.CompletedTask;
     }
 
     public Task<TokenResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
@@ -325,6 +347,10 @@ public static class ApiExceptions
 
     /// <summary>401 wie die Login-API bei eingeschalteter 2FA ohne Code: <c>detail</c> "RequiresTwoFactor".</summary>
     public static ApiException RequiresTwoFactor() => LoginRejected("RequiresTwoFactor");
+
+    /// <summary>400 mit ProblemDetails <c>detail</c>, z. B. "InviteCodeInvalid".</summary>
+    public static ApiException BadRequestDetail(string detail)
+        => Create(HttpStatusCode.BadRequest, System.Text.Json.JsonSerializer.Serialize(new { title = "Bad Request", status = 400, detail }));
 
     public static ApiException Validation(string field, string message)
         => Create(HttpStatusCode.BadRequest, System.Text.Json.JsonSerializer.Serialize(new

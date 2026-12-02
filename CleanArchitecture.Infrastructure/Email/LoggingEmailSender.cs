@@ -27,7 +27,18 @@ public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> logger, IOpti
 
     public Task SendPasswordResetCodeAsync(IdentityUser user, string email, string resetCode)
     {
-        logger.LogWarning("E-Mail nicht versendet (kein SMTP-Server konfiguriert). Code zum Zurücksetzen für {Email}: {Code}", email, resetCode);
+        // Mit konfigurierter Seite der Link wie in der echten Mail, sonst der Code.
+        var page = options.Value.ResolveResetPasswordUrl();
+        if (page is not null)
+        {
+            logger.LogWarning("E-Mail nicht versendet (kein SMTP-Server konfiguriert). Link zum Zurücksetzen für {Email}: {Link}",
+                email, MailKitEmailSender.BuildResetLink(email, resetCode, page));
+        }
+        else
+        {
+            logger.LogWarning("E-Mail nicht versendet (kein SMTP-Server konfiguriert). Code zum Zurücksetzen für {Email}: {Code}", email, resetCode);
+        }
+
         return Task.CompletedTask;
     }
 }

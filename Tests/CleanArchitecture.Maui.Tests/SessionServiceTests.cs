@@ -140,6 +140,45 @@ public class SessionServiceTests
     }
 
     [Test]
+    public async Task Register_PassesTheInviteCode()
+    {
+        var session = Create();
+
+        await session.RegisterAsync("a@example.test", "pw", "geheim");
+
+        await Assert.That(_auth.InviteCodes).IsEquivalentTo(new string?[] { "geheim" });
+    }
+
+    [Test]
+    public async Task ForgotPassword_DelegatesToTheApi_WithoutSigningIn()
+    {
+        var session = Create();
+
+        await session.ForgotPasswordAsync("a@example.test");
+
+        await Assert.That(_auth.ForgotPasswordEmails).IsEquivalentTo(new[] { "a@example.test" });
+        await Assert.That(session.IsAuthenticated).IsFalse();
+    }
+
+    [Test]
+    public async Task ResetPassword_DelegatesToTheApi()
+    {
+        var session = Create();
+
+        await session.ResetPasswordAsync("a@example.test", "code", "Neu1!");
+
+        await Assert.That(_auth.ResetRequests.Single()).IsEqualTo(new CleanArchitecture.Contracts.ResetPasswordRequest("a@example.test", "code", "Neu1!"));
+    }
+
+    [Test]
+    public async Task IsInviteCodeInvalid_OnlyForExactDetail()
+    {
+        await Assert.That(await ApiErrors.IsInviteCodeInvalidAsync(ApiExceptions.BadRequestDetail("InviteCodeInvalid"))).IsTrue();
+        await Assert.That(await ApiErrors.IsInviteCodeInvalidAsync(ApiExceptions.BadRequestDetail("Other"))).IsFalse();
+        await Assert.That(await ApiErrors.IsInviteCodeInvalidAsync(ApiExceptions.Create(System.Net.HttpStatusCode.BadRequest))).IsFalse();
+    }
+
+    [Test]
     public async Task ConfirmEmail_DelegatesToTheApi()
     {
         var session = Create();

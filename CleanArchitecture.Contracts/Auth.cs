@@ -27,6 +27,12 @@ public sealed record TwoFactorResponse(string SharedKey, int RecoveryCodesLeft, 
 
 public sealed record RefreshRequest(string RefreshToken);
 
+/// <summary>Anfrage für <c>POST /api/auth/forgotPassword</c>. Die Antwort ist für bekannte und unbekannte Adressen gleich (200).</summary>
+public sealed record ForgotPasswordRequest(string Email);
+
+/// <summary>Anfrage für <c>POST /api/auth/resetPassword</c>: Adresse und Code stammen aus dem Link der Mail.</summary>
+public sealed record ResetPasswordRequest(string Email, string ResetCode, string NewPassword);
+
 /// <summary>Anfrage für <c>POST /api/auth/resendConfirmationEmail</c>.</summary>
 public sealed record ResendConfirmationRequest(string Email);
 
@@ -40,7 +46,11 @@ public sealed record TokenResponse(string TokenType, string AccessToken, int Exp
 public interface IAuthApi
 {
     [Post("/api/auth/register")]
-    Task RegisterAsync([Body] CredentialsRequest request, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Registriert ein Konto. Ist auf dem Server ein Einladungscode konfiguriert, muss er im Header <c>X-Invite-Code</c> stehen
+    /// (sonst 400 mit <c>detail</c> "InviteCodeInvalid"); ohne Konfiguration wird er ignoriert.
+    /// </summary>
+    Task RegisterAsync([Body] CredentialsRequest request, [Header("X-Invite-Code")] string? inviteCode = null, CancellationToken cancellationToken = default);
 
     [Post("/api/auth/login")]
     Task<TokenResponse> LoginAsync([Body] LoginRequest request, CancellationToken cancellationToken = default);
@@ -54,6 +64,14 @@ public interface IAuthApi
     /// </summary>
     [Get("/api/auth/confirmEmail")]
     Task ConfirmEmailAsync([Query] string userId, [Query] string code, CancellationToken cancellationToken = default);
+
+    /// <summary>Sendet eine Mail mit dem Link zum Zurücksetzen des Passworts (Seite <c>/reset-password</c>). Antwort immer 200.</summary>
+    [Post("/api/auth/forgotPassword")]
+    Task ForgotPasswordAsync([Body] ForgotPasswordRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Setzt das Passwort mit dem Code aus der Mail. 400 bei ungültigem Code oder Passwort gegen die Regeln.</summary>
+    [Post("/api/auth/resetPassword")]
+    Task ResetPasswordAsync([Body] ResetPasswordRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Sendet die Bestätigungsmail erneut. Die Antwort ist für bekannte und unbekannte Adressen gleich (200).</summary>
     [Post("/api/auth/resendConfirmationEmail")]

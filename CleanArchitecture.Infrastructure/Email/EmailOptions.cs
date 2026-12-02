@@ -20,7 +20,29 @@ public sealed class EmailOptions
     /// </summary>
     public string? ConfirmationBaseUrl { get; set; }
 
+    /// <summary>
+    /// Adresse der Blazor-Seite zum Zurücksetzen des Passworts (<c>Email__ResetPasswordBaseUrl</c>). Ohne Angabe wird sie aus
+    /// <see cref="ConfirmationBaseUrl"/> abgeleitet (gleiche Herkunft, Pfad <c>/reset-password</c>).
+    /// </summary>
+    public string? ResetPasswordBaseUrl { get; set; }
+
     public SmtpOptions Smtp { get; set; } = new();
+
+    /// <summary>Adresse der Seite zum Zurücksetzen des Passworts, oder <c>null</c>, wenn weder sie noch die Bestätigungsseite konfiguriert ist.</summary>
+    public string? ResolveResetPasswordUrl()
+    {
+        if (!string.IsNullOrWhiteSpace(ResetPasswordBaseUrl))
+        {
+            return ResetPasswordBaseUrl;
+        }
+
+        if (Uri.TryCreate(ConfirmationBaseUrl, UriKind.Absolute, out var confirmation))
+        {
+            return new UriBuilder(confirmation) { Path = "/reset-password", Query = string.Empty, Fragment = string.Empty }.Uri.ToString();
+        }
+
+        return null;
+    }
 }
 
 public sealed class SmtpOptions

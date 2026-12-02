@@ -208,6 +208,21 @@ app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>()
         var http = invocation.HttpContext;
         var path = http.Request.Path.Value ?? string.Empty;
 
+        // Einladungscode: Ist er konfiguriert, verlangt die Registrierung ihn im Header X-Invite-Code. Fehlend und falsch
+        // ergeben dieselbe Antwort; der Vergleich läuft über feste Hashes in konstanter Zeit, der Code steht in keiner Antwort.
+        if (path.EndsWith("/register", StringComparison.OrdinalIgnoreCase)
+            && http.RequestServices.GetRequiredService<IConfiguration>()["Registration:InviteCode"] is { Length: > 0 } inviteCode)
+        {
+            var provided = http.Request.Headers["X-Invite-Code"].ToString();
+            var matches = System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(provided)),
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inviteCode)));
+            if (!matches)
+            {
+                return TypedResults.Problem("InviteCodeInvalid", statusCode: StatusCodes.Status400BadRequest);
+            }
+        }
+
         // Zwei-Faktor-Anmeldung ändern: Solange sie eingeschaltet ist, verlangen Ausschalten, neuer Schlüssel und neue
         // Wiederherstellungscodes einen gültigen Code aus der Authenticator-App. Sonst könnte jeder, der ein Access-Token
         // in die Hände bekommt, den zweiten Faktor entfernen (Identity prüft das selbst nicht).

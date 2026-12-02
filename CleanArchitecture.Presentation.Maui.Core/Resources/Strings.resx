@@ -154,4 +154,11 @@
   <data name="TwoFactor_RecoveryDone" xml:space="preserve"><value>Ich habe die Codes gespeichert</value></data>
   <data name="TwoFactor_OpenApp" xml:space="preserve"><value>In Authenticator-App öffnen</value></data>
   <data name="TwoFactor_OpenAppFailed" xml:space="preserve"><value>Es wurde keine Authenticator-App gefunden. Gib den Schlüssel dort von Hand ein.</value></data>
+  <data name="Login_InviteCode" xml:space="preserve"><value>Einladungscode</value></data>
+  <data name="Login_InviteCodeHint" xml:space="preserve"><value>Nur bei der Registrierung nötig, falls ein Einladungscode verlangt wird</value></data>
+  <data name="Login_InviteInvalid" xml:space="preserve"><value>Der Einladungscode fehlt oder ist ungültig.</value></data>
+  <data name="Login_Forgot" xml:space="preserve"><value>Passwort vergessen?</value></data>
+  <data name="Login_ForgotDescription" xml:space="preserve"><value>Link zum Zurücksetzen des Passworts an die eingegebene Adresse senden</value></data>
+  <data name="Login_ForgotNeedsEmail" xml:space="preserve"><value>Bitte gib deine E-Mail-Adresse ein.</value></data>
+  <data name="Login_ForgotSent" xml:space="preserve"><value>Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail geschickt. Öffne den Link in der Mail im Browser, um ein neues Passwort zu setzen.</value></data>
 </root>
