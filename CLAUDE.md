@@ -3,7 +3,7 @@
 Dieses Projekt ist eine agentengesteuerte Entwicklungsumgebung, basierend auf agilen Scrum-Prozessen, Domain-Driven Design (DDD) und Clean Architecture. Diese Datei wird bei jeder Session automatisch geladen und gilt für Claude und alle Subagenten in `.claude/agents/`.
 
 ## 🚀 Tech Stack
-- **Backend:** .NET Core 10, C# 14, Wolverine
+- **Backend:** .NET 11, C# 15, Wolverine
 - **Frontend:** Blazor (WebAssembly, Bootstrap 6, Syncfusion Blazor), bUnit, .NET MAUI (XAML/MVVM), i18n (DE/EN), ARIA (Accessibility)
 - **Dependency Injection:** Microsoft.Extensions.DependencyInjection (Konstruktor-Injektion, Extension-Methode je Schicht)
 - **Datenbanken:** PostgreSQL, Qdrant (Vektor-Datenbank)
@@ -19,7 +19,7 @@ Für jede Rolle existiert ein Subagent unter `.claude/agents/` (per Task-Tool au
 2. **`sm-agent`** (Scrum Master) – moderiert Dailys, löst Blocker, übernimmt Sprintplanung.
 3. **`architect-agent`** (Tech Lead) – überwacht Clean Architecture/Vertical Slices, schreibt ADRs, High-Level Reviews.
 4. **`frontend-agent`** – Blazor-Komponenten (Bootstrap 6, bUnit-Tests) und .NET-MAUI-Views (MVVM) mit Microsoft DI, TDD.
-5. **`backend-agent`** – APIs/Domain-Logik (.NET 10, C# 14, PostgreSQL), TDD, Clean Architecture/Vertical Slices.
+5. **`backend-agent`** – APIs/Domain-Logik (.NET 11, C# 15, PostgreSQL), TDD, Clean Architecture/Vertical Slices.
 6. **`ai-agent`** (KI & Data Engineer) – LLM-Integrationen, RAG-Pipelines, Vector-Embeddings mit Qdrant.
 7. **`qa-agent`** – E2E-, Last- und API-Compliance-Tests.
 8. **`devops-agent`** – .NET Aspire, Docker, CI/CD, Observability.
@@ -69,7 +69,7 @@ Für jede Rolle existiert ein Subagent unter `.claude/agents/` (per Task-Tool au
 - **Self-Verification:** Vor Erstellen eines PRs selbstständig verifizieren, dass Code fehlerfrei kompiliert und alle lokalen Tests bestehen.
 
 ## 🏷 Naming Conventions
-- **Backend (C# 14 / .NET):** `PascalCase` für Klassen/Methoden/Interfaces/Properties (`IUserService`, `GetUser()`); `camelCase` für lokale Variablen/Parameter; `_camelCase` für private Felder.
+- **Backend (C# 15 / .NET):** `PascalCase` für Klassen/Methoden/Interfaces/Properties (`IUserService`, `GetUser()`); `camelCase` für lokale Variablen/Parameter; `_camelCase` für private Felder.
 - **Frontend (Blazor / MAUI):** `PascalCase` für Komponenten, Pages, ViewModels und Dateinamen (`UserProfile.razor`, `UserProfileViewModel.cs`, Code-Behind `UserProfile.razor.cs`); `_camelCase` für private Felder; `camelCase` für lokale Variablen/Parameter.
 
 ## 🔒 Sicherheit

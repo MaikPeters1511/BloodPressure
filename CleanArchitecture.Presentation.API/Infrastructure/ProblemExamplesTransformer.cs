@@ -68,9 +68,9 @@ public static class ProblemExamplesTransformer
         operation.Responses[status] = new OpenApiResponse
         {
             Description = description,
-            Content = new Dictionary<string, OpenApiMediaType>
+            Content = new Dictionary<string, IOpenApiMediaType>
             {
-                [ProblemJson] = new() { Example = example }
+                [ProblemJson] = new OpenApiMediaType { Example = example }
             }
         };
     }
