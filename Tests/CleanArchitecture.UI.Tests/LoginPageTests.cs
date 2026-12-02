@@ -244,4 +244,70 @@ public class LoginPageTests
         await Assert.That(cut.Find("[role=status]").TextContent).Contains("neu@example.test");
         await Assert.That(cut.Find("#resend-button").TextContent).IsEqualTo("Resend confirmation email");
     }
+
+    [Test]
+    public async Task Login_HasForgotPasswordLink()
+    {
+        using var host = new UiHost();
+
+        var cut = host.Context.Render<Login>();
+
+        var link = cut.Find("#forgot-password-link");
+        await Assert.That(link.GetAttribute("href")).IsEqualTo("forgot-password");
+        await Assert.That(link.TextContent).IsEqualTo("Passwort vergessen?");
+    }
+
+    [Test]
+    public async Task InviteCodeField_IsLabelled_AndAutocompleteOff()
+    {
+        using var host = new UiHost();
+
+        var cut = host.Context.Render<Login>();
+
+        await Assert.That(cut.Find("label[for=invite-code]").TextContent).IsEqualTo("Einladungscode (falls erforderlich)");
+        await Assert.That(cut.Find("#invite-code").GetAttribute("autocomplete")).IsEqualTo("off");
+    }
+
+    [Test]
+    public async Task Register_SendsTheInviteCode()
+    {
+        using var host = new UiHost();
+        var cut = host.Context.Render<Login>();
+        Fill(cut, email: "neu@example.test");
+        cut.Find("#invite-code").Change("geheim");
+
+        cut.Find("#register-button").Click();
+
+        cut.WaitForAssertion(() => cut.Find("[role=status]"));
+        await Assert.That(host.Auth.InviteCodes).IsEquivalentTo(new string?[] { "geheim" });
+    }
+
+    [Test]
+    public async Task Register_WithoutInviteCode_SendsNone()
+    {
+        using var host = new UiHost();
+        var cut = host.Context.Render<Login>();
+        Fill(cut, email: "neu@example.test");
+
+        cut.Find("#register-button").Click();
+
+        cut.WaitForAssertion(() => cut.Find("[role=status]"));
+        await Assert.That(host.Auth.InviteCodes).IsEquivalentTo(new string?[] { null });
+    }
+
+    [Test]
+    public async Task Register_WithInvalidInviteCode_ShowsOwnAlert_AndNotTheCode()
+    {
+        using var host = new UiHost();
+        host.Auth.OnRegister = _ => throw ApiExceptions.BadRequestDetail("InviteCodeInvalid");
+        var cut = host.Context.Render<Login>();
+        Fill(cut);
+        cut.Find("#invite-code").Change("falsch-geheim");
+
+        cut.Find("#register-button").Click();
+
+        cut.WaitForAssertion(() => cut.Find("[role=alert]"));
+        await Assert.That(cut.Find("[role=alert]").TextContent).Contains("Der Einladungscode fehlt oder ist ungültig.");
+        await Assert.That(cut.FindAll("[role=status]").Count).IsEqualTo(0);
+    }
 }

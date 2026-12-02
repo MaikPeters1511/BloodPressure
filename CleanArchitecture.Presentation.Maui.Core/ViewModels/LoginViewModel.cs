@@ -20,6 +20,10 @@ public sealed partial class LoginViewModel(
     [ObservableProperty]
     private string _password = "";
 
+    /// <summary>Einladungscode für die Registrierung (nur nötig, wenn der Server einen verlangt).</summary>
+    [ObservableProperty]
+    private string _inviteCode = "";
+
     [ObservableProperty]
     private string? _errorMessage;
 
@@ -131,10 +135,47 @@ public sealed partial class LoginViewModel(
     [RelayCommand]
     private Task RegisterAsync() => SubmitAsync(async () =>
     {
-        await session.RegisterAsync(Email.Trim(), Password);
+        var invite = InviteCode.Trim();
+        await session.RegisterAsync(Email.Trim(), Password, invite.Length > 0 ? invite : null);
         Password = "";
         ShowConfirmationNotice();
     }, registering: true);
+
+    // Bewusst immer dieselbe Antwort, egal ob die Adresse existiert.
+    [RelayCommand]
+    private async Task ForgotPasswordAsync()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Email))
+        {
+            Fail(localizer["Login_ForgotNeedsEmail"]);
+            return;
+        }
+
+        IsBusy = true;
+        ErrorMessage = null;
+        NoticeMessage = null;
+        ConfirmationPending = false;
+        try
+        {
+            await session.ForgotPasswordAsync(Email.Trim());
+            NoticeMessage = localizer["Login_ForgotSent"];
+            dialogs.Announce(NoticeMessage);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Passwort-vergessen-Anfrage fehlgeschlagen");
+            Fail(localizer["Error_Generic"]);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     // Bewusst immer dieselbe Antwort, egal ob die Adresse existiert.
     [RelayCommand]
@@ -195,6 +236,12 @@ public sealed partial class LoginViewModel(
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest && registering)
         {
+            if (await ApiErrors.IsInviteCodeInvalidAsync(ex))
+            {
+                Fail(localizer["Login_InviteInvalid"]);
+                return;
+            }
+
             var messages = await ApiErrors.ValidationMessagesAsync(ex);
             Fail(messages.Count > 0 ? string.Join(" ", messages) : localizer["Error_Generic"]);
         }

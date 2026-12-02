@@ -35,6 +35,14 @@ public sealed class MailKitEmailSender(IOptions<EmailOptions> options) : IEmailS
         });
     }
 
+    /// <summary>Link für die Mail zum Zurücksetzen: <c>{Seite}?email=…&amp;code=…</c> (Identity übergibt nur den Code, nicht den Link).</summary>
+    public static string BuildResetLink(string email, string code, string pageUrl)
+        => QueryHelpers.AddQueryString(pageUrl, new Dictionary<string, string?>
+        {
+            ["email"] = email,
+            ["code"] = WebUtility.HtmlDecode(code)
+        });
+
     public Task SendConfirmationLinkAsync(IdentityUser user, string email, string confirmationLink)
     {
         var link = BuildConfirmationLink(confirmationLink, options.Value.ConfirmationBaseUrl);
@@ -50,8 +58,20 @@ public sealed class MailKitEmailSender(IOptions<EmailOptions> options) : IEmailS
             $"Link zum Zurücksetzen des Passworts / Password reset link:\n{WebUtility.HtmlDecode(resetLink)}");
 
     public Task SendPasswordResetCodeAsync(IdentityUser user, string email, string resetCode)
-        => SendAsync(email, "Passwort zurücksetzen / Reset your password",
-            $"Code zum Zurücksetzen des Passworts / Password reset code:\n{resetCode}");
+    {
+        var page = options.Value.ResolveResetPasswordUrl();
+        if (page is null)
+        {
+            return SendAsync(email, "Passwort zurücksetzen / Reset your password",
+                $"Code zum Zurücksetzen des Passworts / Password reset code:\n{WebUtility.HtmlDecode(resetCode)}");
+        }
+
+        var link = BuildResetLink(email, resetCode, page);
+        return SendAsync(email, "Passwort zurücksetzen / Reset your password",
+            $"Zum Zurücksetzen deines Passworts öffne diesen Link:\n{link}\n\n"
+            + $"To reset your password open this link:\n{link}\n\n"
+            + "Wenn du das nicht angefordert hast, ignoriere diese Nachricht. / If you did not request this, ignore this message.");
+    }
 
     private async Task SendAsync(string to, string subject, string body)
     {

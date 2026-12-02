@@ -54,8 +54,16 @@ public sealed class SessionService(ISecureStore store, IAuthApi authApi, TimePro
     }
 
     /// <summary>Registriert den Nutzer. Angemeldet wird nicht: erst nach der Bestätigung der E-Mail-Adresse.</summary>
-    public Task RegisterAsync(string email, string password, CancellationToken cancellationToken = default)
-        => authApi.RegisterAsync(new CredentialsRequest(email, password), cancellationToken);
+    public Task RegisterAsync(string email, string password, string? inviteCode = null, CancellationToken cancellationToken = default)
+        => authApi.RegisterAsync(new CredentialsRequest(email, password), inviteCode, cancellationToken);
+
+    /// <summary>Sendet die Mail zum Zurücksetzen des Passworts (die API antwortet für bekannte und unbekannte Adressen gleich).</summary>
+    public Task ForgotPasswordAsync(string email, CancellationToken cancellationToken = default)
+        => authApi.ForgotPasswordAsync(new ForgotPasswordRequest(email), cancellationToken);
+
+    /// <summary>Setzt das Passwort mit dem Code aus dem Link der Mail. Angemeldet wird nicht.</summary>
+    public Task ResetPasswordAsync(string email, string code, string newPassword, CancellationToken cancellationToken = default)
+        => authApi.ResetPasswordAsync(new ResetPasswordRequest(email, code, newPassword), cancellationToken);
 
     /// <summary>Bestätigt die E-Mail-Adresse mit den Werten aus dem Link der Bestätigungsmail.</summary>
     public Task ConfirmEmailAsync(string userId, string code, CancellationToken cancellationToken = default)

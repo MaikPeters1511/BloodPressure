@@ -18,7 +18,7 @@ public class TwoFactorTests(PostgresFixture postgres)
     private const string Email = "mfa@example.test";
 
     /// <summary>TOTP nach RFC 6238 (HMAC-SHA1, 30 Sekunden, 6 Stellen) aus dem Base32-Schlüssel der API.</summary>
-    private static string TotpCode(string base32Key, DateTimeOffset now)
+    internal static string TotpCode(string base32Key, DateTimeOffset now)
     {
         var key = Base32Decode(base32Key);
         var counter = (long)Math.Floor(now.ToUnixTimeSeconds() / 30d);

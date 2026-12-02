@@ -154,4 +154,11 @@
   <data name="TwoFactor_RecoveryDone" xml:space="preserve"><value>I have saved the codes</value></data>
   <data name="TwoFactor_OpenApp" xml:space="preserve"><value>Open in authenticator app</value></data>
   <data name="TwoFactor_OpenAppFailed" xml:space="preserve"><value>No authenticator app was found. Enter the key there by hand.</value></data>
+  <data name="Login_InviteCode" xml:space="preserve"><value>Invitation code</value></data>
+  <data name="Login_InviteCodeHint" xml:space="preserve"><value>Only needed when registering, if an invitation code is required</value></data>
+  <data name="Login_InviteInvalid" xml:space="preserve"><value>The invitation code is missing or invalid.</value></data>
+  <data name="Login_Forgot" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="Login_ForgotDescription" xml:space="preserve"><value>Send a link to reset the password to the entered address</value></data>
+  <data name="Login_ForgotNeedsEmail" xml:space="preserve"><value>Please enter your email address.</value></data>
+  <data name="Login_ForgotSent" xml:space="preserve"><value>If an account exists for this address, we have sent you an email. Open the link in the email in your browser to set a new password.</value></data>
 </root>

@@ -36,6 +36,25 @@ public static class ApiErrors
     /// </summary>
     public static Task<bool> IsLockedOutAsync(ApiException exception) => HasDetailAsync(exception, "LockedOut");
 
+    /// <summary><c>true</c>, wenn die 400-Antwort (ValidationProblemDetails) einen Fehler unter genau diesem Schlüssel enthält (z. B. "InvalidToken").</summary>
+    public static async Task<bool> HasValidationKeyAsync(ApiException exception, string key)
+    {
+        try
+        {
+            var problem = await exception.GetContentAsAsync<ProblemResponse>();
+            return problem?.Errors?.ContainsKey(key) == true;
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or ApiException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// <c>true</c>, wenn die Registrierung (400) am fehlenden oder falschen Einladungscode scheitert (<c>detail</c> genau "InviteCodeInvalid").
+    /// </summary>
+    public static Task<bool> IsInviteCodeInvalidAsync(ApiException exception) => HasDetailAsync(exception, "InviteCodeInvalid");
+
     private static async Task<bool> HasDetailAsync(ApiException exception, string detail)
     {
         try

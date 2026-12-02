@@ -197,4 +197,102 @@ public class LoginViewModelTests
         await Assert.That(vm.ErrorMessage).IsEqualTo("Etwas ist schiefgegangen. Bitte versuche es später erneut.");
         await Assert.That(vm.ErrorMessage!).DoesNotContain("secret");
     }
+
+    [Test]
+    public async Task Register_SendsTheInviteCode()
+    {
+        var vm = Create();
+        vm.Email = "a@example.test";
+        vm.Password = "pw";
+        vm.InviteCode = " geheim ";
+
+        await vm.RegisterCommand.ExecuteAsync(null);
+
+        await Assert.That(_auth.InviteCodes).IsEquivalentTo(new string?[] { "geheim" });
+    }
+
+    [Test]
+    public async Task Register_WithoutInviteCode_SendsNone()
+    {
+        var vm = Create();
+        vm.Email = "a@example.test";
+        vm.Password = "pw";
+
+        await vm.RegisterCommand.ExecuteAsync(null);
+
+        await Assert.That(_auth.InviteCodes).IsEquivalentTo(new string?[] { null });
+    }
+
+    [Test]
+    public async Task Register_WithInvalidInviteCode_ShowsOwnError()
+    {
+        _auth.OnRegister = _ => Task.FromException(ApiExceptions.BadRequestDetail("InviteCodeInvalid"));
+        var vm = Create();
+        vm.Email = "a@example.test";
+        vm.Password = "pw";
+        vm.InviteCode = "falsch";
+
+        await vm.RegisterCommand.ExecuteAsync(null);
+
+        await Assert.That(vm.ErrorMessage).IsEqualTo("Der Einladungscode fehlt oder ist ungültig.");
+        await Assert.That(vm.ConfirmationPending).IsFalse();
+        await Assert.That(_dialogs.Announcements).Contains("Der Einladungscode fehlt oder ist ungültig.");
+    }
+
+    [Test]
+    public async Task ForgotPassword_WithoutEmail_ShowsHint_AndCallsNothing()
+    {
+        var vm = Create();
+
+        await vm.ForgotPasswordCommand.ExecuteAsync(null);
+
+        await Assert.That(vm.ErrorMessage).IsEqualTo("Bitte gib deine E-Mail-Adresse ein.");
+        await Assert.That(_auth.Calls).IsEmpty();
+    }
+
+    [Test]
+    public async Task ForgotPassword_CallsTheApi_AndAnnouncesTheNeutralNotice()
+    {
+        var vm = Create();
+        vm.Email = " a@example.test ";
+
+        await vm.ForgotPasswordCommand.ExecuteAsync(null);
+
+        const string text = "Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail geschickt. Öffne den Link in der Mail im Browser, um ein neues Passwort zu setzen.";
+        await Assert.That(_auth.ForgotPasswordEmails).IsEquivalentTo(new[] { "a@example.test" });
+        await Assert.That(vm.NoticeMessage).IsEqualTo(text);
+        await Assert.That(vm.ConfirmationPending).IsFalse();
+        await Assert.That(vm.ErrorMessage).IsNull();
+        await Assert.That(_dialogs.Announcements).Contains(text);
+    }
+
+    [Test]
+    public async Task ForgotPassword_ServerError_ShowsGenericError_WithoutDetails()
+    {
+        _auth.OnForgotPassword = _ => Task.FromException(new HttpRequestException("secret host"));
+        var vm = Create();
+        vm.Email = "a@example.test";
+
+        await vm.ForgotPasswordCommand.ExecuteAsync(null);
+
+        await Assert.That(vm.ErrorMessage).IsEqualTo("Etwas ist schiefgegangen. Bitte versuche es später erneut.");
+        await Assert.That(vm.NoticeMessage).IsNull();
+    }
+
+    [Test]
+    public async Task ForgotPassword_IsBlockedWhileBusy()
+    {
+        var gate = new TaskCompletionSource();
+        _auth.OnForgotPassword = _ => gate.Task;
+        var vm = Create();
+        vm.Email = "a@example.test";
+
+        var first = vm.ForgotPasswordCommand.ExecuteAsync(null);
+        await vm.ForgotPasswordCommand.ExecuteAsync(null);
+        gate.SetResult();
+        await first;
+
+        await Assert.That(_auth.ForgotPasswordEmails.Count).IsEqualTo(1);
+        await Assert.That(vm.IsBusy).IsFalse();
+    }
 }

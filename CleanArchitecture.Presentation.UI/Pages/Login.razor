@@ -23,6 +23,10 @@
             <label for="password" class="form-label">@L["Login_Password"]</label>
             <input id="password" type="password" class="form-control" autocomplete="current-password" required @bind="_password" />
         </div>
+        <div class="mb-3">
+            <label for="invite-code" class="form-label">@L["Login_InviteCode"]</label>
+            <input id="invite-code" type="text" class="form-control" autocomplete="off" autocapitalize="none" spellcheck="false" @bind="_inviteCode" />
+        </div>
     }
     else
     {
@@ -67,6 +71,7 @@
         @if (!_twoFactor)
         {
             <button id="register-button" type="button" class="btn btn-outline theme-secondary" disabled="@_busy" @onclick="RegisterAsync">@L["Login_Register"]</button>
+            <a id="forgot-password-link" class="btn btn-link" href="forgot-password">@L["Login_Forgot"]</a>
         }
         else
         {
@@ -79,6 +84,7 @@
 @code {
     private string _email = "";
     private string _password = "";
+    private string _inviteCode = "";
     private bool _busy;
     private IReadOnlyList<string> _errors = [];
     private string? _notice;
@@ -149,7 +155,8 @@
     private Task RegisterAsync() => RunAsync(async () =>
     {
         _notice = null;
-        await Session.RegisterAsync(_email, _password);
+        var invite = _inviteCode.Trim();
+        await Session.RegisterAsync(_email, _password, invite.Length > 0 ? invite : null);
         ShowConfirmationNotice();
     });
 
@@ -207,6 +214,12 @@
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
         {
+            if (await ApiErrors.IsInviteCodeInvalidAsync(ex))
+            {
+                _errors = [L["Login_InviteInvalid"].Value];
+                return;
+            }
+
             var messages = await ApiErrors.ValidationMessagesAsync(ex);
             _errors = messages.Count > 0 ? messages : [L["Error_Generic"].Value];
         }

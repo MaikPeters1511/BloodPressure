@@ -120,6 +120,8 @@ Konfiguration nur über Umgebungsvariablen:
 | `Email__Smtp__Tls` | `Auto` (Standard), `StartTls`, `SslOnConnect` oder `None` (nur lokal) |
 | `Email__From`, `Email__FromName` | Absenderadresse (erforderlich) und Anzeigename |
 | `Email__ConfirmationBaseUrl` | Adresse der Seite `/confirm-email` des Blazor-UI (z. B. `https://app.example.org/confirm-email`). **In Produktion erforderlich** und muss eine absolute `https`-Adresse sein, sonst startet die API nicht. In Entwicklung ohne Angabe zeigt der Link auf den API-Endpunkt. |
+| `Email__ResetPasswordBaseUrl` | Adresse der Seite `/reset-password` (Passwort vergessen). Ohne Angabe wird sie aus `Email__ConfirmationBaseUrl` abgeleitet (gleiche Herkunft, Pfad `/reset-password`). |
+| `Registration__InviteCode` | Einladungscode für die Registrierung. Ohne Wert bleibt die Registrierung offen. Mit Wert muss der Client ihn im Header `X-Invite-Code` senden (Feld „Einladungscode“ in der App); fehlend und falsch ergeben dieselbe Antwort. Zufälligen Wert mit mindestens 16 Zeichen wählen und wie ein Passwort behandeln. |
 | `AllowedHosts` | Erlaubte Hostnamen, durch Semikolon getrennt (z. B. `api.example.org`). Im Image steht `*`; im Betrieb auf die echten Hostnamen setzen. |
 | `Auth__PasswordMinLength` | Mindestlänge neuer Passwörter (Standard 12) |
 | `Auth__AccessTokenMinutes` | Lebensdauer des Access-Tokens in Minuten (Standard 30) |
@@ -129,6 +131,8 @@ Konfiguration nur über Umgebungsvariablen:
 | `ForwardedHeaders__Enabled` | `true`, wenn die API hinter einem Reverse Proxy läuft; dann die Proxy-IPs in `ForwardedHeaders__KnownProxies__0` (weitere mit `__1`, ...) angeben, sonst zählt das Rate Limiting die IP des Proxys. Standard `false`. |
 
 Sicherheit im Betrieb: Die API setzt Sicherheits-Header und HSTS. Für das Blazor-UI muss der Betreiber die CSP als Header setzen (siehe [docs/security/ui-csp.md](docs/security/ui-csp.md)). Der Prüfbericht mit offenen Risiken steht in [docs/security/owasp-epic-01.md](docs/security/owasp-epic-01.md).
+
+Konto-Wiederherstellung: „Passwort vergessen?“ schickt einen Link auf `/reset-password`; das Zurücksetzen schaltet die Zwei-Faktor-Anmeldung **nicht** ab. Wer Authenticator und Wiederherstellungscodes verloren hat, braucht den Betreiber: [docs/betrieb-zwei-faktor-zuruecksetzen.md](docs/betrieb-zwei-faktor-zuruecksetzen.md).
 
 Liveness: `GET /alive` (nur "self"-Check, in allen Umgebungen). Der vollständige Health-Check `/health` ist nur in `Development` erreichbar.
 

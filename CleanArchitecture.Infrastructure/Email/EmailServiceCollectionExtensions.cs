@@ -21,6 +21,10 @@ public static class EmailServiceCollectionExtensions
             if (builder.Environment.IsProduction())
             {
                 ValidateConfirmationPage(builder.Configuration["Email:ConfirmationBaseUrl"]);
+                if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:ResetPasswordBaseUrl"]))
+                {
+                    ValidateConfirmationPage(builder.Configuration["Email:ResetPasswordBaseUrl"]);
+                }
             }
 
             builder.Services.AddSingleton<IEmailSender<IdentityUser>, MailKitEmailSender>();
