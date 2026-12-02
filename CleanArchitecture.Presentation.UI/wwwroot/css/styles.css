@@ -232,6 +232,9 @@ main  {
 
 :root[data-theme="light"] { --chart-sys: #0a58ca; --chart-dia: #b02a37; --chart-pulse: #146c43; }
 
+/* Links: Bootstrap nimmt im hellen Schema die Grundfarbe (3,6:1 auf Weiß); die Textfarbe der Palette erreicht in beiden Schemata ≥ 4,5:1. */
+:root { --bs-link-color: var(--bs-primary-fg); }
+
 /* Seitenleiste ist in beiden Farbschemata dunkel: Link- und Knopftext muss hell bleiben (Kontrast). */
 .sidebar .nav-item a, .sidebar .nav-item button { color: #f1f3f5; }
 .sidebar .nav-item a.active { color: #fff; }
