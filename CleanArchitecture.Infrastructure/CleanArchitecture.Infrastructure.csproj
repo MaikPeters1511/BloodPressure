@@ -10,10 +10,10 @@
       <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
       <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
       <PackageReference Include="MailKit" Version="5.0.0" />
-      <PackageReference Include="QuestPDF" Version="2026.9.1" />
-      <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.14" />
-      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PackageReference Include="QuestPDF" Version="2026.9.2" />
+      <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" />
+      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
