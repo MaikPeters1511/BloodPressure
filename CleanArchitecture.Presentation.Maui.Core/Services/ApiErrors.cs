@@ -1,3 +1,4 @@
+using CleanArchitecture.Contracts;
 using Refit;
 
 namespace CleanArchitecture.Presentation.Maui.Core.Services;
@@ -5,13 +6,11 @@ namespace CleanArchitecture.Presentation.Maui.Core.Services;
 /// <summary>Liest Feldmeldungen aus 400-Antworten (ValidationProblemDetails), ohne technische Details nach außen zu geben.</summary>
 public static class ApiErrors
 {
-    private sealed record Problem(Dictionary<string, string[]>? Errors, string? Detail);
-
     public static async Task<IReadOnlyList<string>> ValidationMessagesAsync(ApiException exception)
     {
         try
         {
-            var problem = await exception.GetContentAsAsync<Problem>();
+            var problem = await exception.GetContentAsAsync<ProblemResponse>();
             return problem?.Errors?.Values.SelectMany(messages => messages).Distinct().ToList() ?? [];
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ApiException or InvalidOperationException)
@@ -40,7 +39,7 @@ public static class ApiErrors
     {
         try
         {
-            var problem = await exception.GetContentAsAsync<Problem>();
+            var problem = await exception.GetContentAsAsync<ProblemResponse>();
             return string.Equals(problem?.Detail, detail, StringComparison.Ordinal);
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ApiException or InvalidOperationException)

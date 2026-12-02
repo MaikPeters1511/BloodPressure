@@ -1,3 +1,4 @@
+using CleanArchitecture.Contracts;
 using Refit;
 
 namespace CleanArchitecture.Presentation.UI.Services;
@@ -5,14 +6,12 @@ namespace CleanArchitecture.Presentation.UI.Services;
 /// <summary>Liest Fehlermeldungen aus API-Antworten, ohne technische Details nach außen zu geben.</summary>
 public static class ApiErrors
 {
-    private sealed record Problem(Dictionary<string, string[]>? Errors, string? Detail);
-
     /// <summary>Alle Feldmeldungen einer 400-Antwort (ValidationProblemDetails); leer, wenn es keine gibt.</summary>
     public static async Task<IReadOnlyList<string>> ValidationMessagesAsync(ApiException exception)
     {
         try
         {
-            var problem = await exception.GetContentAsAsync<Problem>();
+            var problem = await exception.GetContentAsAsync<ProblemResponse>();
             return problem?.Errors?.Values.SelectMany(messages => messages).Distinct().ToList() ?? [];
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ApiException or InvalidOperationException)
@@ -41,7 +40,7 @@ public static class ApiErrors
     {
         try
         {
-            var problem = await exception.GetContentAsAsync<Problem>();
+            var problem = await exception.GetContentAsAsync<ProblemResponse>();
             return string.Equals(problem?.Detail, detail, StringComparison.Ordinal);
         }
         catch (Exception ex) when (ex is System.Text.Json.JsonException or ApiException or InvalidOperationException)

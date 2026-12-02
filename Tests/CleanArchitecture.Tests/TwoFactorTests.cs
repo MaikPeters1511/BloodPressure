@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Refit;
 
 namespace CleanArchitecture.Tests;
 
@@ -300,7 +301,7 @@ public class TwoFactorTests(PostgresFixture postgres)
     public async Task RefitContract_ITwoFactorApi_TalksToTheRealEndpoint()
     {
         await using var factory = await StartAsync();
-        var api = Refit.RestService.For<CleanArchitecture.Contracts.ITwoFactorApi>(await RealApiHarness.SignInAsync(factory, "refit@example.test"));
+        var api = RestService.For<CleanArchitecture.Contracts.ITwoFactorApi>(await RealApiHarness.SignInAsync(factory, "refit@example.test"));
 
         var status = await api.ManageTwoFactorAsync(new CleanArchitecture.Contracts.TwoFactorRequest());
 
