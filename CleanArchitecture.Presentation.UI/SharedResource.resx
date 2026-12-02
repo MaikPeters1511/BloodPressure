@@ -88,7 +88,7 @@
   <data name="Reminders_ZoneHelp" xml:space="preserve"><value>IANA-Name, z. B. Europe/Berlin.</value></data>
   <data name="Reminders_Times" xml:space="preserve"><value>Uhrzeiten</value></data>
   <data name="Reminders_TimeN" xml:space="preserve"><value>Uhrzeit {0}</value></data>
-  <data name="Reminders_Remove" xml:space="preserve"><value>Uhrzeit {0} entfernen</value></data>
+  <data name="Reminders_Remove" xml:space="preserve"><value>Löschen: Uhrzeit {0}</value></data>
   <data name="Reminders_None" xml:space="preserve"><value>Es sind keine Erinnerungen eingestellt.</value></data>
   <data name="Reminders_Add" xml:space="preserve"><value>Uhrzeit hinzufügen</value></data>
   <data name="Reminders_Saved" xml:space="preserve"><value>Die Erinnerungen wurden gespeichert.</value></data>
@@ -101,7 +101,7 @@
   <data name="Notifications_Reminder" xml:space="preserve"><value>Erinnerung</value></data>
   <data name="Notifications_New" xml:space="preserve"><value>Neu</value></data>
   <data name="Notifications_MarkRead" xml:space="preserve"><value>Als gelesen markieren</value></data>
-  <data name="Notifications_MarkReadAria" xml:space="preserve"><value>Hinweis vom {0} als gelesen markieren</value></data>
+  <data name="Notifications_MarkReadAria" xml:space="preserve"><value>Als gelesen markieren: Hinweis vom {0}</value></data>
   <data name="Nav_UnreadAriaOne" xml:space="preserve"><value>1 ungelesener Hinweis</value></data>
   <data name="Notifications_MarkedRead" xml:space="preserve"><value>Der Hinweis wurde als gelesen markiert.</value></data>
   <data name="M_Pagination" xml:space="preserve"><value>Seitenwechsel</value></data>

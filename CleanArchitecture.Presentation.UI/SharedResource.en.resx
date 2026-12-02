@@ -88,7 +88,7 @@
   <data name="Reminders_ZoneHelp" xml:space="preserve"><value>IANA name, e.g. Europe/Berlin.</value></data>
   <data name="Reminders_Times" xml:space="preserve"><value>Times</value></data>
   <data name="Reminders_TimeN" xml:space="preserve"><value>Time {0}</value></data>
-  <data name="Reminders_Remove" xml:space="preserve"><value>Remove time {0}</value></data>
+  <data name="Reminders_Remove" xml:space="preserve"><value>Delete: time {0}</value></data>
   <data name="Reminders_None" xml:space="preserve"><value>No reminders are set.</value></data>
   <data name="Reminders_Add" xml:space="preserve"><value>Add time</value></data>
   <data name="Reminders_Saved" xml:space="preserve"><value>The reminders were saved.</value></data>
@@ -101,7 +101,7 @@
   <data name="Notifications_Reminder" xml:space="preserve"><value>Reminder</value></data>
   <data name="Notifications_New" xml:space="preserve"><value>New</value></data>
   <data name="Notifications_MarkRead" xml:space="preserve"><value>Mark as read</value></data>
-  <data name="Notifications_MarkReadAria" xml:space="preserve"><value>Mark notice from {0} as read</value></data>
+  <data name="Notifications_MarkReadAria" xml:space="preserve"><value>Mark as read: notice from {0}</value></data>
   <data name="Nav_UnreadAriaOne" xml:space="preserve"><value>1 unread notice</value></data>
   <data name="Notifications_MarkedRead" xml:space="preserve"><value>The notice was marked as read.</value></data>
   <data name="M_Pagination" xml:space="preserve"><value>Pagination</value></data>
