@@ -3,7 +3,7 @@
 > **Status:** proposed · **Priorität:** 6 (zuletzt) · **Abhängigkeiten:** Epic 1, Epic 4 · **Agenten:** ai-agent, sec-agent, backend-agent
 > Ablage: `UserStories/epics/epic-09-ki-zusammenfassung.openspec.md`
 
-> **Hinweis (2026-12-02):** Den Standardanbieter (lokal) legt jetzt [Epic 11](epic-11-ollama-tipps.openspec.md) fest: **Ollama mit `llama3.2` in .NET Aspire** statt LMStudio. Schnittstelle `IInsightGenerator`, Einwilligung und Resilienz werden dort gebaut; die Tasks T9.2 bis T9.4 sind damit abgedeckt, T9.1 (ADR) ersetzt ADR 0008 aus Epic 11.
+> **Hinweis (2026-12-02):** Auf Epic 9 baut [Epic 11](epic-11-lokale-ki-tipps.openspec.md) auf: Dort entstehen `IInsightGenerator`, Einwilligung und Resilienz zusammen mit dem Use Case „Tipps“ (Llama 3.2 in **LM Studio**, eingebunden als externer Dienst im Aspire-AppHost). LM Studio bleibt der Standardanbieter; die Tasks T9.2 bis T9.4 sind damit abgedeckt.
 
 ## 1. Proposal (Why & What)
 - **Why:** Eine verständliche Zusammenfassung („Dein Durchschnitt stieg in den letzten zwei Wochen“) macht Verläufe zugänglich.
