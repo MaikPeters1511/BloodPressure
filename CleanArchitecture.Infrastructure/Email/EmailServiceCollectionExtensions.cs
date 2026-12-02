@@ -18,6 +18,11 @@ public static class EmailServiceCollectionExtensions
 
         if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:Smtp:Host"]))
         {
+            if (builder.Environment.IsProduction())
+            {
+                ValidateConfirmationPage(builder.Configuration["Email:ConfirmationBaseUrl"]);
+            }
+
             builder.Services.AddSingleton<IEmailSender<IdentityUser>, MailKitEmailSender>();
         }
         else if (builder.Environment.IsProduction())
@@ -32,5 +37,25 @@ public static class EmailServiceCollectionExtensions
         }
 
         return builder;
+    }
+
+    /// <summary>
+    /// In Produktion muss der Link der Bestätigungsmail auf die Blazor-Seite zeigen (<c>https</c>, absolute Adresse). Sonst
+    /// landet der Nutzer auf der reinen Textantwort der API ohne Weiterleitung, und das Einmal-Token läuft im Klartext durchs Netz.
+    /// Die Adresse kommt nur aus der Konfiguration, nie aus der Anfrage.
+    /// </summary>
+    private static void ValidateConfirmationPage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            throw new InvalidOperationException(
+                "Email__ConfirmationBaseUrl fehlt: Adresse der Seite /confirm-email des Blazor-UI setzen (z. B. https://app.example.org/confirm-email, siehe README).");
+        }
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(
+                $"Email__ConfirmationBaseUrl muss eine absolute https-Adresse sein, ist aber \"{url}\".");
+        }
     }
 }

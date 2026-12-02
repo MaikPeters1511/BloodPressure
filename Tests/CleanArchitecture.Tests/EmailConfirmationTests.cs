@@ -13,6 +13,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace CleanArchitecture.Tests;
@@ -227,13 +229,79 @@ public class EmailSendingConfigurationTests
         var builder = CreateBuilder(Environments.Production, new Dictionary<string, string?>
         {
             ["Email:Smtp:Host"] = "smtp.example.test",
-            ["Email:From"] = "noreply@example.test"
+            ["Email:From"] = "noreply@example.test",
+            ["Email:ConfirmationBaseUrl"] = "https://app.example.test/confirm-email"
         });
         builder.AddEmailSending();
 
         using var provider = builder.Services.BuildServiceProvider();
 
         await Assert.That(provider.GetRequiredService<IEmailSender<IdentityUser>>()).IsTypeOf<MailKitEmailSender>();
+    }
+
+    [Test]
+    public async Task Production_WithSmtpHost_ButNoConfirmationPage_FailsFast()
+    {
+        var builder = CreateBuilder(Environments.Production, new Dictionary<string, string?>
+        {
+            ["Email:Smtp:Host"] = "smtp.example.test",
+            ["Email:From"] = "noreply@example.test"
+        });
+
+        var error = Record.Exception(() => builder.AddEmailSending());
+
+        await Assert.That(error).IsTypeOf<InvalidOperationException>();
+        await Assert.That(error!.Message).Contains("Email__ConfirmationBaseUrl");
+    }
+
+    [Test]
+    [Arguments("/confirm-email")]
+    [Arguments("app.example.test/confirm-email")]
+    [Arguments("http://app.example.test/confirm-email")]
+    public async Task Production_WithAnUnsafeConfirmationPage_FailsFast(string url)
+    {
+        var builder = CreateBuilder(Environments.Production, new Dictionary<string, string?>
+        {
+            ["Email:Smtp:Host"] = "smtp.example.test",
+            ["Email:From"] = "noreply@example.test",
+            ["Email:ConfirmationBaseUrl"] = url
+        });
+
+        var error = Record.Exception(() => builder.AddEmailSending());
+
+        await Assert.That(error).IsTypeOf<InvalidOperationException>();
+        await Assert.That(error!.Message).Contains("https");
+    }
+
+    [Test]
+    public async Task Development_WithSmtpHost_NeedsNoConfirmationPage()
+    {
+        var builder = CreateBuilder(Environments.Development, new Dictionary<string, string?>
+        {
+            ["Email:Smtp:Host"] = "localhost",
+            ["Email:From"] = "noreply@example.test"
+        });
+
+        var error = Record.Exception(() => builder.AddEmailSending());
+
+        await Assert.That(error).IsNull();
+    }
+
+    [Test]
+    public async Task LoggingSender_ShowsTheSameLinkAsTheMail_WhenAPageIsConfigured()
+    {
+        var logs = new CapturingLoggerProvider();
+        using var factory = LoggerFactory.Create(b => b.AddProvider(logs));
+        var sender = new LoggingEmailSender(factory.CreateLogger<LoggingEmailSender>(), Options.Create(new EmailOptions
+        {
+            ConfirmationBaseUrl = "http://localhost:5296/confirm-email"
+        }));
+
+        await sender.SendConfirmationLinkAsync(new IdentityUser("u@example.test"), "u@example.test",
+            "http://localhost:5000/api/auth/confirmEmail?userId=u1&amp;code=abc");
+
+        var message = logs.Entries.Single().Message;
+        await Assert.That(message).Contains("http://localhost:5296/confirm-email?userId=u1&code=abc");
     }
 
     [Test]
