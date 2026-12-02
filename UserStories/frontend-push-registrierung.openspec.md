@@ -412,7 +412,7 @@ Entfällt.
 8. **Zustellgarantie: Entschieden.** Kritische Hinweise: Outbox mit Retry, Persistenz und Zustellstatus (Pflicht). Unkritische: Best Effort mit Retry. Offen bleibt 8a.
 8a. **Reichweite der Zustellbestätigung:** Genügt als „zugestellt“ die Annahme durch FCM/APNs/Web-Push-Dienst (so spezifiziert), oder wird zusätzlich eine Empfangsbestätigung vom Gerät gefordert? Welche Werte gelten für maximale Versuche, Backoff und Gesamtdauer?
 9. **Zielplattformen: Entschieden.** Nur iOS, Android und Web; Mac Catalyst und Windows werden nicht unterstützt. Ob die Targets aus der `.csproj` entfernt werden, ist separat zu klären (Task 20).
-10. **Mindestversionen: Entschieden.** Android 21 und iOS 15 reichen.
+10. **Mindestversionen: Entschieden.** Android 21 und iOS 15 reichen. *Überholt durch die .NET-11-Umstellung (ADR 0007): Android mindestens API 24, iOS 15 bleibt.*
 11. **Erinnerungen vs. lokale Benachrichtigung:** Epic 6 liefert Erinnerungen serverseitig; sollen sie ohne Netz zusätzlich lokal geplant werden? Hier ausgeschlossen.
 12. **Verhalten beim sechsten Gerät:** Ablehnen (Vorschlag 409) oder ältestes Gerät ersetzen? Neu durch Frage 3.
 13. **Web-Push-Anbieter und Browser:** Welche Browser gelten als Mindestumfang (Safari/iOS-Web-Push nur als installierte Web-App)? Wo wird der öffentliche VAPID-Schlüssel ausgeliefert (Backend-Endpunkt oder `appsettings.json`)? Betrifft Frage 1 mit.
