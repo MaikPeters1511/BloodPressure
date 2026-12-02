@@ -1,6 +1,6 @@
 # ADR 0008: Lokales LLM für persönliche Tipps (LM Studio, Llama 3.2)
 
-- **Status:** proposed
+- **Status:** accepted (vom User angenommen am 2026-12-02)
 - **Datum:** 2026-12-02
 - **Spec:** `UserStories/epics/epic-11-lokale-ki-tipps.openspec.md` (Task T11.1)
 
@@ -32,7 +32,7 @@ Epic 11 soll aus den aggregierten Werten eines Nutzers Tipps erzeugen, vollstän
 
 **Gemma 4 E4B** im selben Test: keine erfundenen Zahlen, vorsichtiger, Sprache befolgt; dafür vage, teils falsche Kategorien, dreimal so groß. Nicht gründlich genug getestet, um es zu empfehlen.
 
-## Entscheidung (Vorschlag, braucht Zustimmung)
+## Entscheidung
 1. **Anbindung:** LM Studio als externer Dienst im AppHost; API über `IChatClient` (`Microsoft.Extensions.AI.OpenAI`), Adresse und Modell nur aus der Konfiguration. Der Modellname ist austauschbar.
 2. **Bewertung, Beobachtungen und Arzthinweis kommen ausschließlich aus dem Regelwerk**, nie vom Modell.
 3. **Tipps kommen aus einem fachlich geprüften Katalog, Auswahl durch Regeln.**
@@ -45,7 +45,7 @@ Epic 11 soll aus den aggregierten Werten eines Nutzers Tipps erzeugen, vollstän
 
 ## Folgen
 - Die Funktion ist auch ohne Modell vollständig nutzbar; T11.3 (Regelwerk und Katalog mit Fachquelle) wird zum Kern.
-- Bei Zustimmung müssen in Epic 11 die Requirements „Strukturierte, geprüfte Antwort“ und „Anzeige“ angepasst werden (`observations` nicht vom Modell, Schalter `Insights__UseModel`).
+- Epic 11 ist entsprechend angepasst (Katalog und Regelwerk als Quelle, `observations` nicht vom Modell, Schalter `Insights__UseModel`).
 - Der Prüfer braucht zusätzlich Regeln gegen Trink-, Kalium- und Fastenempfehlungen.
 - Anders als in Epic 11 angenommen arbeitet LM Studio parallele Anfragen nicht nacheinander ab; die Begrenzung gleichzeitiger Aufrufe bleibt trotzdem sinnvoll.
 

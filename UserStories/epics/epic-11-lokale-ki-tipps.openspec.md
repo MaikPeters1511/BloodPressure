@@ -5,7 +5,7 @@
 
 ## 1. Proposal (Why & What)
 - **Why:** Zahlen allein sagen vielen Nutzern wenig. Wer seine Werte versteht und konkrete, alltagstaugliche Hinweise bekommt (Salz, Bewegung, Schlaf, Messzeitpunkt, Messtechnik), hat bessere Chancen, seine Werte zu verbessern. Blutdruckwerte sind Gesundheitsdaten (DSGVO Art. 9): Die Auswertung soll **lokal** laufen, ohne dass Daten an einen Cloud-Dienst gehen.
-- **What Changes:** Die API erzeugt auf Anfrage **persönliche Tipps** aus den **aggregierten** Kennzahlen des Nutzers (Epic 4). Das Sprachmodell **Llama 3.2** läuft in **LM Studio** (Desktop-Anwendung mit OpenAI-kompatiblem lokalem Server, auf dem Mac mit GPU-Beschleunigung). LM Studio wird im **Aspire-AppHost** als **externer Dienst** eingebunden (Adresse, Modellname, Health-Check); Aspire startet LM Studio nicht selbst. Eine regelbasierte Grundlage liefert Tipps und den Arzthinweis auch ohne Modell; das Modell formuliert und personalisiert. Blazor und MAUI zeigen die Tipps an.
+- **What Changes:** Die API erzeugt auf Anfrage **persönliche Tipps** aus den **aggregierten** Kennzahlen des Nutzers (Epic 4). Das Sprachmodell **Llama 3.2** läuft in **LM Studio** (Desktop-Anwendung mit OpenAI-kompatiblem lokalem Server, auf dem Mac mit GPU-Beschleunigung). LM Studio wird im **Aspire-AppHost** als **externer Dienst** eingebunden (Adresse, Modellname, Health-Check); Aspire startet LM Studio nicht selbst. **Beobachtungen, Tipps und Arzthinweis kommen aus einem Regelwerk mit fachlich geprüftem Tipp-Katalog** ([ADR 0008](../../docs/adr/0008-lokales-llm-lm-studio.md)); freie Modelltexte sind standardmäßig ausgeschaltet. Blazor und MAUI zeigen die Tipps an.
 - **Entscheidung (2026-12-02):** LM Studio statt Ollama. Grund: Auf macOS reicht Docker keine GPU durch, ein Ollama-Container liefe nur auf der CPU und wäre langsam; LM Studio läuft direkt auf dem Host mit GPU. Das deckt sich mit Epic 9, wo LM Studio der Standardanbieter ist.
 - **Beziehung zu Epic 9:** Epic 9 definiert `IInsightGenerator`, Einwilligung, Resilienz und den Anbieter (LM Studio, OpenAI optional). Dieses Epic baut darauf den Use Case „Tipps“ mit Regelwerk, Prüfer und Oberfläche. Die gemeinsamen Teile (Schnittstelle, Einwilligung, Polly) entstehen **einmal** hier; T9.2 bis T9.4 gelten damit als abgedeckt.
 - **Impact:** AppHost (externer Dienst), Application (Use Case, Regelwerk), Infrastructure (`IChatClient` über OpenAI-kompatiblen Endpunkt, Polly), API (Endpunkte, Migration für die Einwilligung), Contracts (Refit, JSON-Kontext), Blazor und MAUI (Seite „Tipps“, Einwilligung im Profil), README, ADR 0008.
@@ -56,13 +56,21 @@ Das System SHALL Tipps nur erzeugen, wenn der Nutzer ausdrücklich zugestimmt ha
 - **WHEN** der Nutzer widerruft
 - **THEN** sind die zwischengespeicherten Tipps gelöscht und weitere Anfragen liefern 403
 
-#### Requirement: Strukturierte, geprüfte Antwort
-Das System SHALL das Modell eine strukturierte Antwort (JSON mit `observations` und `tips`, per JSON-Schema im Aufruf vorgegeben) erzeugen lassen und sie vor der Auslieferung prüfen: gültiges Schema, begrenzte Länge, Sprache wie angefordert (DE/EN), keine Verbote (Diagnosen, Medikamente, Dosierungen, Nahrungsergänzungsmittel, Heilversprechen).
+#### Requirement: Tipps aus geprüftem Katalog, Modell standardmäßig aus
+Das System SHALL Beobachtungen und Tipps aus dem Regelwerk und einem fachlich geprüften Katalog (DE/EN) bestimmen. Das Modell SHALL nur aufgerufen werden, wenn `Insights__UseModel=true` gesetzt ist (Standard `false`). Die Einstellung SHALL erst für ein Modell aktiviert werden, das den Qualitätstest aus T11.8 mit fachlicher Prüfung bestanden hat.
+
+##### Scenario: Standardkonfiguration
+- **GIVEN** `Insights__UseModel` ist nicht gesetzt
+- **WHEN** Tipps angefordert werden
+- **THEN** stammen Beobachtungen und Tipps aus Regelwerk und Katalog (Quelle `rules`) und das Modell wird nicht aufgerufen
+
+#### Requirement: Strukturierte, geprüfte Modellantwort
+Bei `Insights__UseModel=true` SHALL das System das Modell eine strukturierte Antwort (JSON mit `tips`, per JSON-Schema im Aufruf vorgegeben) erzeugen lassen und sie vor der Auslieferung prüfen: gültiges Schema, begrenzte Länge, vollständige Sätze, Sprache wie angefordert (DE/EN), keine Verbote (Diagnosen, Medikamente, Dosierungen, Nahrungsergänzungsmittel, Trink-, Kalium- und Fastenempfehlungen, Heilversprechen). Beobachtungen und Bewertungen der Werte SHALL nie vom Modell kommen.
 
 ##### Scenario: Gültige Antwort
 - **GIVEN** das Modell antwortet mit gültigem JSON ohne Verbote
 - **WHEN** die Tipps ausgeliefert werden
-- **THEN** enthalten sie 1 bis 5 Tipps mit Titel und Text und die Quelle `model`
+- **THEN** enthalten sie 1 bis 5 Tipps mit Titel und Text und die Quelle `model`; die Beobachtungen stammen aus dem Regelwerk
 
 ##### Scenario: Verbotener Inhalt
 - **GIVEN** das Modell nennt ein Medikament oder stellt eine Diagnose
@@ -75,7 +83,7 @@ Das System SHALL das Modell eine strukturierte Antwort (JSON mit `observations` 
 - **THEN** wird (nach höchstens einem erneuten Versuch) die regelbasierte Antwort geliefert
 
 #### Requirement: Regelbasierte Grundlage und Arzthinweis
-Das System SHALL aus Kategorie, Trend und Messgewohnheiten ohne Modell eine Basisliste von Tipps und den **Arzthinweis** bestimmen. Der Arzthinweis SHALL erscheinen, wenn im Zeitraum eine Messung im stark erhöhten Bereich lag oder der Durchschnitt in der Kategorie Bluthochdruck liegt, und SHALL **nicht** vom Modell abhängen.
+Das System SHALL aus Kategorie, Trend und Messgewohnheiten ohne Modell die Beobachtungen, eine Liste von Tipps aus dem Katalog und den **Arzthinweis** bestimmen. Der Arzthinweis SHALL erscheinen, wenn im Zeitraum eine Messung im stark erhöhten Bereich lag oder der Durchschnitt in der Kategorie Bluthochdruck liegt, und SHALL **nicht** vom Modell abhängen.
 
 ##### Scenario: Auffällige Werte
 - **GIVEN** eine Messung ≥ 180/110 im Zeitraum
@@ -88,10 +96,10 @@ Das System SHALL aus Kategorie, Trend und Messgewohnheiten ohne Modell eine Basi
 - **THEN** antwortet die API mit einem Hinweis, mehr Messungen zu erfassen, und ruft das Modell nicht auf
 
 #### Requirement: Ausfallsicherheit
-Das System SHALL Modellaufrufe mit Timeout, höchstens einem Retry und Circuit Breaker absichern und bei Ausfall (LM Studio nicht gestartet, kein Modell geladen, Zeitüberschreitung) die regelbasierte Antwort (Quelle `rules`) mit 200 liefern, nie einen Stacktrace oder interne Fehler.
+Bei aktiviertem Modell SHALL das System Modellaufrufe mit Timeout, höchstens einem Retry und Circuit Breaker absichern und bei Ausfall (LM Studio nicht gestartet, kein Modell geladen, Zeitüberschreitung) die regelbasierte Antwort (Quelle `rules`) mit 200 liefern, nie einen Stacktrace oder interne Fehler.
 
 ##### Scenario: Modell nicht erreichbar
-- **GIVEN** LM Studio antwortet nicht
+- **GIVEN** `Insights__UseModel=true` und LM Studio antwortet nicht
 - **WHEN** Tipps angefordert werden
 - **THEN** kommt nach höchstens der konfigurierten Zeit die regelbasierte Antwort mit dem Hinweis, dass die KI-Auswertung gerade nicht verfügbar ist
 
@@ -121,7 +129,7 @@ Das System SHALL weder Prompts noch Modellantworten noch Kennzahlen mit Personen
 - **THEN** verlangt sie dafür eine ausdrückliche Freigabe in der Konfiguration (`Llm:AllowRemote=true`), sonst bricht der Start mit klarer Meldung ab
 
 #### Requirement: Anzeige und Einwilligung in der Oberfläche
-Das System SHALL in Blazor und MAUI eine Seite „Tipps“ und im Profil einen Schalter „KI-Tipps (lokal)“ anbieten. Die Oberfläche SHALL während der Erzeugung eine Statusmeldung (`aria-live`) zeigen, Abbruch erlauben, den Haftungshinweis und den Arzthinweis immer anzeigen und die Quelle (`model`/`rules`) kenntlich machen.
+Das System SHALL in Blazor und MAUI eine Seite „Tipps“ und im Profil einen Schalter „Persönliche Tipps“ anbieten. Die Oberfläche SHALL während der Erzeugung eine Statusmeldung (`aria-live`) zeigen, Abbruch erlauben, den Haftungshinweis und den Arzthinweis immer anzeigen und die Quelle (`model`/`rules`) kenntlich machen.
 
 ##### Scenario: Tipps anzeigen
 - **GIVEN** eine erteilte Einwilligung
@@ -135,7 +143,7 @@ _Entfällt._ (Epic 9 bleibt unverändert: Standardanbieter ist dort LM Studio, O
 _Entfällt._
 
 ## 4. UI/UX Requirements
-- **Komponenten:** Blazor `Pages/Insights.razor` (neuer Navigationspunkt „Tipps“), Abschnitt „KI-Tipps (lokal)“ in `Profile.razor`; MAUI `InsightsPage` und `InsightsViewModel`, Schalter in `ProfilePage`.
+- **Komponenten:** Blazor `Pages/Insights.razor` (neuer Navigationspunkt „Tipps“), Abschnitt „Persönliche Tipps“ in `Profile.razor`; MAUI `InsightsPage` und `InsightsViewModel`, Schalter in `ProfilePage`.
 - **State:** Einwilligung (Server), letztes Ergebnis (nur im Speicher der Seite), Lade- und Fehlerzustand.
 - **i18n / a11y:** DE/EN (Prompt-Sprache folgt der Oberflächensprache); Statusmeldung `role="status"`/`aria-live`, Abbrechen per Tastatur, Fokus auf das Ergebnis, Tipps als Liste, Zielgrößen ≥ 24 px (Handy 44 px), Kontrast nach WCAG; A11y-Prüfung (axe) um die Seite erweitern.
 
@@ -143,13 +151,13 @@ _Entfällt._
 - **Endpunkte:** `POST /api/v1/insights` (Body: optional `from`, `to`, `language` = `de`|`en`; Standard letzte 30 Tage), `GET /api/v1/insights/consent`, `PUT /api/v1/insights/consent` (Body `{ "granted": true|false }`). Alle `[Authorize]`; Fehler als RFC 9457; OpenAPI mit Beispielen und Haftungshinweis.
 - **Antwort (`InsightDto`):** `generatedAt`, `periodFrom`, `periodTo`, `source` (`model`|`rules`), `observations[]`, `tips[]` (`title`, `text`, `category`), `doctorHint` (Text oder `null`), `disclaimer`.
 - **Persistenz:** Neue Migration: `UserProfile.InsightsConsentAt` (nullable). Keine Speicherung der Tipps in der Datenbank; Zwischenspeicher im Speicher (bei mehreren Instanzen später verteilter Cache).
-- **Konfiguration (nur Umgebungsvariablen/Aspire, keine Geheimnisse im Repository):** `Llm__Endpoint` (Standard `http://localhost:1234/v1`), `Llm__Model` (Modellname laut LM Studio, z. B. `llama-3.2-3b-instruct`), `Llm__ApiKey` (optional, LM Studio ignoriert ihn), `Llm__AllowRemote`, `Insights__CooldownMinutes`, `Insights__MaxConcurrent`, `Insights__TimeoutSeconds`.
+- **Konfiguration (nur Umgebungsvariablen/Aspire, keine Geheimnisse im Repository):** `Llm__Endpoint` (Standard `http://localhost:1234/v1`), `Llm__Model` (Modellname laut LM Studio, z. B. `llama-3.2-3b-instruct`), `Llm__ApiKey` (optional, LM Studio ignoriert ihn), `Llm__AllowRemote`, `Insights__UseModel` (Standard `false`), `Insights__CooldownMinutes`, `Insights__MaxConcurrent`, `Insights__TimeoutSeconds`.
 
 ## 6. Design
 - **Aspire:** `builder.AddExternalService("lmstudio", "http://localhost:1234")` (belegt: `AddExternalService` in `Aspire.Hosting` 13.6.5) mit `WithHttpHealthCheck("/v1/models")`; die API bekommt `WithReference` und die Adresse als Umgebungsvariable. Die Adresse ist über einen Aspire-Parameter änderbar (z. B. LM Studio auf einem anderen Rechner im selben Netz; dann `Llm__AllowRemote`). Läuft die API später als Container, wäre `host.docker.internal` statt `localhost` nötig.
 - **Client:** LM Studio spricht das OpenAI-Protokoll. `Microsoft.Extensions.AI.OpenAI` (11.0.x) liefert über einen `OpenAIClient` mit eigener Adresse einen `IChatClient`; kein zusätzlicher Anbieter-Code nötig, und ein Wechsel auf OpenAI bleibt Konfiguration (Epic 9).
 - **Modell:** Llama 3.2 Instruct (3B; 1B als Option für schwache Rechner) als GGUF in LM Studio geladen. Modell und Quantisierung wählt der Nutzer in LM Studio; Name steht in `Llm__Model`. **Annahmen, die der Spike T11.1 belegen muss:** Modellname und Größe (ca. 2 GB), Speicherbedarf (ca. 3 bis 4 GB RAM), Antwortzeit auf dem Mac (GPU), Qualität auf Deutsch, Unterstützung der strukturierten Ausgabe (`response_format` mit JSON-Schema) im verwendeten LM-Studio-Stand.
-- **Zusammenspiel:** Application-Use-Case `GenerateInsights` (Wolverine): Statistik (Epic 4) → Regelwerk (Basis-Tipps, Arzthinweis) → Prompt-Bauer → `IInsightGenerator` (LM Studio) → Prüfer → Antwort. Das Modell personalisiert und formuliert; Sicherheitsaussagen kommen aus dem Regelwerk.
+- **Zusammenspiel:** Application-Use-Case `GenerateInsights` (Wolverine): Statistik (Epic 4) → Regelwerk (Beobachtungen, Katalog-Tipps, Arzthinweis) → Antwort. Nur bei `Insights__UseModel=true` zusätzlich: Prompt-Bauer → `IInsightGenerator` (LM Studio) → Prüfer; Bewertungen und Sicherheitsaussagen kommen immer aus dem Regelwerk.
 - **Prompt:** versioniert im Code, enthält nur Zahlen und Kategorien (kein Freitext des Nutzers, damit keine Prompt-Injection über Eingaben möglich ist), verlangt JSON nach festem Schema, niedrige Temperatur, begrenzte Länge.
 - **Rückfall statt 503:** Anders als in Epic 9 (503) liefert dieses Epic bei Ausfall die regelbasierte Antwort, weil sie für den Nutzer nützlich bleibt.
 - **Tests:** Modell durch Fake-`IChatClient` ersetzen; ein Test gegen echtes LM Studio läuft nur lokal (`[Category("Manual")]`), ein fester Satz synthetischer Profile prüft Ausgabe auf Verbote, Sprache, Länge und Arzthinweis.
@@ -165,9 +173,9 @@ _Entfällt._
 
 ## 8. Tasks
 - [ ] T11.1 (architect/sec/ai) **Spike und ADR 0008:** LM Studio mit Llama 3.2 (3B/1B) auf dem Mac: Antwortzeit und Qualität auf Deutsch an 5 Beispielprofilen, strukturierte Ausgabe (JSON-Schema) prüfen, Verhalten bei parallelen Anfragen, `AddExternalService` mit Health-Check `/v1/models` im Aspire-Dashboard; Datenschutz (lokale Verarbeitung, Einwilligung, Freigabe für Remote-Adressen), Rückfallstrategie; Offene Fragen 1 bis 6 klären
-  - Spike durchgeführt (2026-12-02), Ergebnis und Vorschlag in [ADR 0008](../../docs/adr/0008-lokales-llm-lm-studio.md): Technik passt, Llama 3.2 3B macht inhaltlich falsche Aussagen. Offen: Zustimmung zum ADR und Offene Fragen 1 bis 6; Test mit 1B nicht durchgeführt
+  - Spike durchgeführt (2026-12-02), Ergebnis und Vorschlag in [ADR 0008](../../docs/adr/0008-lokales-llm-lm-studio.md): Technik passt, Llama 3.2 3B macht inhaltlich falsche Aussagen. ADR angenommen. Offen: Offene Fragen 1 bis 6; Test mit 1B nicht durchgeführt
 - [ ] T11.2 (devops) AppHost: `AddExternalService("lmstudio", …)` mit Health-Check, Adresse über Aspire-Parameter, API-Referenz; Konfiguration über Umgebungsvariablen; README (LM Studio starten, Modell laden, lokalen Server einschalten)
-- [ ] T11.3 (po/ai) **Regelwerk** festlegen: Basis-Tipps je Kategorie, Trend und Messgewohnheit, Regel für den Arzthinweis, Texte DE/EN; fachliche Quelle benennen und Prüfung dokumentieren
+- [ ] T11.3 (po/ai) **Regelwerk und Tipp-Katalog** festlegen (Kern der Funktion, ADR 0008): Beobachtungen und Tipps je Kategorie, Trend und Messgewohnheit, Regel für den Arzthinweis, Texte DE/EN; fachliche Quelle benennen und Prüfung dokumentieren
 - [ ] T11.4 (ai) Tests (Red): Prompt-Bauer (keine Personendaten, keine Zeitstempel), Antwort-Parser und Prüfer (Schema, Länge, Sprache, Verbote), Regelwerk, Rückfall, Start-Prüfung für fremde Adressen
 - [ ] T11.5 (ai) `IInsightGenerator` mit `IChatClient` (`Microsoft.Extensions.AI.OpenAI`, Adresse aus `Llm__Endpoint`): strukturierte Ausgabe, niedrige Temperatur, Polly (Timeout, ein Retry, Circuit Breaker), kein Logging von Prompt oder Antwort
 - [ ] T11.6 (backend) Use Case `GenerateInsights` (Wolverine), Endpunkte `insights` und `insights/consent`, Migration `InsightsConsentAt`, Wartezeit je Nutzer, Zwischenspeicher, Begrenzung gleichzeitiger Aufrufe (429), OpenAPI mit Beispielen; Contracts, Refit-Methoden und **JSON-Kontext** (neue Typen eintragen)
@@ -178,7 +186,8 @@ _Entfällt._
 
 ## 9. Acceptance Criteria (DoD)
 - [ ] Alle Scenarios als Tests grün (mit Fake-Modell in der CI).
-- [ ] Mit laufendem LM Studio und geladenem Llama 3.2 zeigt die Oberfläche echte Tipps (manuell geprüft, Antwortzeit dokumentiert); ohne LM Studio kommen die regelbasierten Tipps.
+- [ ] In der Standardkonfiguration zeigt die Oberfläche die geprüften Katalog-Tipps, auch ohne LM Studio.
+- [ ] Mit `Insights__UseModel=true` und laufendem LM Studio kommen geprüfte Modelltipps (manuell geprüft, Antwortzeit dokumentiert); für den Betrieb nur mit bestandenem Qualitätstest.
 - [ ] Prompt-Inhalt automatisch geprüft: keine UserId, E-Mail, Rohdaten, Zeitstempel.
 - [ ] Arzthinweis und Haftungshinweis erscheinen in jeder relevanten Antwort, unabhängig vom Modell.
 - [ ] Keine Prompts, Antworten oder Messwerte in Logs; keine Geheimnisse im Repository.
