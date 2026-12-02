@@ -57,7 +57,7 @@ public class UserProfileDomainTests
     {
         var profile = new UserProfile { UserId = "u1" };
 
-        await Assert.That(() => profile.Apply(age, height, (decimal)weight, Now2026)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => profile.Apply(age, height, TestNumbers.D(weight), Now2026)).Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
@@ -85,7 +85,7 @@ public class ProfileValidatorTests
     [Arguments(40, 180, 1.0, false)]
     public async Task Validate_Boundaries(int age, int height, double weight, bool valid)
     {
-        var result = await _validator.ValidateAsync(new ProfileDto(age, height, (decimal)weight));
+        var result = await _validator.ValidateAsync(new ProfileDto(age, height, TestNumbers.D(weight)));
 
         await Assert.That(result.IsValid).IsEqualTo(valid);
     }
@@ -219,14 +219,24 @@ public class ProfileCalculatorTests
     [Arguments(160, 50.0, 19.5)]
     [Arguments(200, 100.0, 25.0)]
     public async Task Bmi_IsWeightOverHeightSquared_RoundedToOneDecimal(int height, double weight, double expected)
-        => await Assert.That(ProfileCalculator.Bmi(height, (decimal)weight)).IsEqualTo((decimal)expected);
+        => await Assert.That(ProfileCalculator.Bmi(height, TestNumbers.D(weight))).IsEqualTo(TestNumbers.D(expected));
 
     [Test]
     [Arguments(null, 80.0)]
     public async Task Bmi_MissingHeight_IsNull(int? height, double weight)
-        => await Assert.That(ProfileCalculator.Bmi(height, (decimal)weight)).IsNull();
+        => await Assert.That(ProfileCalculator.Bmi(height, TestNumbers.D(weight))).IsNull();
 
     [Test]
     public async Task Bmi_MissingWeight_IsNull()
         => await Assert.That(ProfileCalculator.Bmi(180, null)).IsNull();
+}
+
+/// <summary>
+/// Seit .NET 11 wandeln der (decimal)-Cast und Convert.ToDecimal eine double-Zahl exakt um (24.2 wird 24.19999...).
+/// Für die Testwerte zählt die dezimal gemeinte Zahl, deshalb über die kürzeste Textdarstellung umwandeln.
+/// </summary>
+internal static class TestNumbers
+{
+    public static decimal D(double value)
+        => decimal.Parse(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture);
 }
