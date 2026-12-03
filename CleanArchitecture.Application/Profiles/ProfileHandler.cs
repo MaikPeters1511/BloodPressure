@@ -5,7 +5,11 @@ using CleanArchitecture.Domain.IRepository;
 namespace CleanArchitecture.Application.Profiles;
 
 public sealed record GetProfile(string UserId);
-public sealed record SaveProfile(string UserId, ProfileDto Profile);
+public sealed record SaveProfile(string UserId, ProfileDto Profile)
+{
+    // Gesundheitsdaten: Wolverine loggt die Message bei Fehlern (siehe BloodPressures/Messages.cs).
+    public override string ToString() => nameof(SaveProfile);
+}
 public sealed record DeleteProfile(string UserId);
 
 public static class ProfileHandler

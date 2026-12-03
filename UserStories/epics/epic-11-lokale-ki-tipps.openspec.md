@@ -187,6 +187,7 @@ _Entfällt._
   - Teil erledigt: Blazor (`/insights`, Einwilligung im Profil, Navigationspunkt nur bei eingeschalteter Funktion, A11y-Lauf mit `Insights__Enabled=true`). Offen: MAUI
 - [ ] T11.8 (qa) CI-Tests mit Fake-Modell (alle Scenarios), optionaler Test gegen echtes LM Studio (`Manual`), fester Satz synthetischer Profile als Qualitätsprüfung, Messung der Antwortzeit auf der Zielhardware
 - [ ] T11.9 (sec) Review: Prompt-Injection (nur Zahlen im Prompt), keine Personendaten in Logs und Prompts, Einwilligung und Widerruf, Rate-Limit, Freigabe für Remote-Adressen, Konfiguration ohne Geheimnisse; OWASP-Bericht ergänzen
+  - Teil erledigt (ohne Modell): [Bericht](../../docs/security/owasp-epic-11.md). Offen: alle Punkte rund um Prompts und Modell
 - [ ] T11.10 (doc) README, ADR 0008, Betriebshinweise (LM Studio ist eine Desktop-Anwendung; Hardware, Modellwechsel, Alternativen für den Serverbetrieb)
 
 ## 9. Acceptance Criteria (DoD)
