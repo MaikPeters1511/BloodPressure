@@ -31,5 +31,7 @@ Bereits vorhandene Einträge in alten Logs werden durch E11-01 nicht entfernt; w
 | Antworten werden geprüft; im Zweifel gelten die Regeln | `ModelAnswerValidatorTests` (Wortfilter, kein vollständiger Schutz) |
 | Entfernte Adresse stoppt den Start in Produktion ohne `Llm__AllowRemote` | `LlmEndpointPolicyTests` |
 
-## Noch nicht prüfbar
-Der Client zum Modell (T11.5), Circuit Breaker, Wartezeit, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe. **Vor `Insights__UseModel=true` in Produktion nötig.**
+| Client: keine Weiterleitungen, lokal ohne Proxy, SDK-Logging und versteckte Wiederholungen aus, Circuit Breaker | `OpenAiInsightGeneratorTests` |
+
+## Noch offen
+Wartezeit, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe. **Vor `Insights__UseModel=true` in Produktion nötig.**
