@@ -2,6 +2,8 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using CleanArchitecture.Application.Tips;
+using CleanArchitecture.Domain.Entities;
+using CleanArchitecture.Domain.Tips;
 using CleanArchitecture.Infrastructure.Insights;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -144,9 +146,14 @@ public class LmStudioManualTests
         }
 
         var generator = new OpenAiInsightGenerator(new LlmOptions(new Uri(url!), model!, null), TimeSpan.FromSeconds(120));
-        var prompt = new InsightPrompt(
-            "Du formulierst allgemeine Alltagstipps zum Blutdruck. Antworte auf Deutsch, nur als JSON mit dem Feld tips.",
-            "{\"zeitraumTage\":30,\"anzahlMessungen\":20}", "de");
+        // Der echte Prompt: er nennt auch die Anzahl der Tipps, denn die Bibliothek reicht die Grenzen des Schemas
+        // (minItems/maxItems) nur als Beschreibungstext weiter.
+        var readings = Enumerable.Range(1, 14)
+            .Select(i => new BloodPressure { Systolisch = 132 + i % 5, Diastolisch = 83 + i % 3, Pulse = 70, Oxygen = 97, DateTime = DateTime.UtcNow.AddDays(-i) })
+            .ToList();
+        var evaluation = TipRules.Evaluate(new TipInput(
+            readings.Select(r => new TipReading(r.Systolisch, r.Diastolisch, r.DateTime)).ToList(), [], 27.5m));
+        var prompt = InsightPromptBuilder.Build(evaluation, readings, 30, 52, 27.5m, "de");
 
         var answer = await generator.GenerateAsync(prompt, CancellationToken.None);
 

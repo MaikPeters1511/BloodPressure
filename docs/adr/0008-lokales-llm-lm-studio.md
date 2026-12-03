@@ -38,6 +38,8 @@ Epic 11 soll aus den aggregierten Werten eines Nutzers Tipps erzeugen, vollstän
 3. **Tipps kommen aus einem fachlich geprüften Katalog, Auswahl durch Regeln.**
 4. **Freie Modelltexte sind standardmäßig aus** (`Insights__UseModel=false`). Sie werden erst eingeschaltet, wenn ein Modell einen festen Satz synthetischer Profile mit fachlicher Prüfung besteht. Llama 3.2 3B hat das in diesem Spike nicht.
 
+**Nachtrag 2026-12-03:** Eine breitere Probe über den fertigen Client (20 Anfragen) bestand Gemma 4 E4B die Antwortprüfung 20-mal, in beiden Sprachen; die Tipps bleiben aber allgemein ([Betriebshinweise](../betrieb-persoenliche-tipps.md)). Das ersetzt den Qualitätstest mit fachlicher Prüfung nicht, die Entscheidung bleibt unverändert.
+
 ## Alternativen
 - **Llama 3.2 3B mit freien Texten wie in Epic 11 beschrieben:** nicht empfohlen (siehe Inhalt). Ein Wortfilter reicht als Schutz nicht.
 - **Größeres Modell** (z. B. Gemma 4 E4B oder größer): möglich, braucht denselben Qualitätstest und mehr Speicher.
