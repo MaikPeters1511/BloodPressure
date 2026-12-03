@@ -102,6 +102,8 @@
 
 <hr />
 
+<InsightsConsentSection @ref="_insights" />
+
 <TwoFactorSection />
 
 @if (_status is not null)
@@ -117,6 +119,7 @@
     private string? _status;
     private List<string> _errors = [];
     private ElementReference _errorRegion;
+    private InsightsConsentSection? _insights;
 
     // Zahlenformat nach Oberflächensprache (nicht nach der Systemkultur des Rechners).
     private CultureInfo UiCulture => CultureInfo.GetCultureInfo(L["Culture_Name"].Value);
@@ -281,6 +284,10 @@
             await Api.DeleteAsync();
             Show(new ProfileDto(null, null, null));
             _status = L["Profile_Deleted"].Value;
+            if (_insights is not null)
+            {
+                await _insights.ReloadAsync();
+            }
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {

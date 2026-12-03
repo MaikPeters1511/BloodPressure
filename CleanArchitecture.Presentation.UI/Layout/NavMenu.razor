@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject AuthSession Session
 @inject NotificationCounter Counter
+@inject InsightsFeature Insights
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResource> L
 
@@ -31,6 +32,12 @@
             <div class="nav-item px-3">
                 <NavLink class="btn btn-text fs-5" href="export">@L["Nav_Export"]</NavLink>
             </div>
+            @if (Insights.Available)
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="btn btn-text fs-5" href="insights">@L["Nav_Insights"]</NavLink>
+                </div>
+            }
             <div class="nav-item px-3">
                 <NavLink class="btn btn-text fs-5" href="reminders">@L["Nav_Reminders"]</NavLink>
             </div>
@@ -69,9 +76,11 @@
         Session.Changed += OnSessionChanged;
         Session.Changed += OnSessionChangedRefresh;
         Counter.Changed += OnSessionChanged;
+        Insights.Changed += OnSessionChanged;
         if (Session.IsAuthenticated)
         {
             await Counter.RefreshAsync();
+            await Insights.RefreshAsync();
         }
     }
 
@@ -82,9 +91,11 @@
         if (Session.IsAuthenticated)
         {
             await Counter.RefreshAsync();
+            await Insights.RefreshAsync();
         }
         else
         {
+            Insights.Reset();
             Counter.Set(0);
         }
     }
@@ -107,5 +118,6 @@
         Session.Changed -= OnSessionChanged;
         Session.Changed -= OnSessionChangedRefresh;
         Counter.Changed -= OnSessionChanged;
+        Insights.Changed -= OnSessionChanged;
     }
 }
