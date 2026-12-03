@@ -91,6 +91,14 @@ public static class TipCatalog
         };
     }
 
+    public static string ModelCooldown(TimeSpan wait, string language)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes));
+        return Pick(language,
+            $"Neue KI-Tipps sind in {minutes} {(minutes == 1 ? "Minute" : "Minuten")} wieder möglich. Die Tipps stammen aus festen Regeln.",
+            $"New AI tips are possible again in {minutes} {(minutes == 1 ? "minute" : "minutes")}. These tips come from fixed rules.");
+    }
+
     public static string ModelUnavailable(string language) => Pick(language,
         "Die KI-Auswertung ist gerade nicht verfügbar. Die Tipps stammen aus festen Regeln.",
         "The AI evaluation is not available right now. These tips come from fixed rules.");

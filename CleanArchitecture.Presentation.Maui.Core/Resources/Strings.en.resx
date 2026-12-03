@@ -182,4 +182,5 @@
   <data name="Insights_ConsentOn" xml:space="preserve"><value>Personal tips are switched on.</value></data>
   <data name="Insights_ConsentOff" xml:space="preserve"><value>Personal tips are switched off.</value></data>
   <data name="Insights_Open" xml:space="preserve"><value>View tips</value></data>
+  <data name="Insights_Busy" xml:space="preserve"><value>The server is busy right now. Please try again in a moment.</value></data>
 </root>

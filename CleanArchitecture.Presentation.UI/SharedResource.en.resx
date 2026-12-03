@@ -205,4 +205,5 @@
   <data name="Insights_ConsentHint" xml:space="preserve"><value>Your readings and, if entered, height and weight are evaluated on the server. Tips are not stored. You can withdraw your consent at any time.</value></data>
   <data name="Insights_ConsentOn" xml:space="preserve"><value>Personal tips are switched on.</value></data>
   <data name="Insights_ConsentOff" xml:space="preserve"><value>Personal tips are switched off.</value></data>
+  <data name="Insights_Busy" xml:space="preserve"><value>The server is busy right now. Please try again in a moment.</value></data>
 </root>

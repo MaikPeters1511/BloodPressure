@@ -107,6 +107,17 @@ public class InsightsPageTests
     }
 
     [Test]
+    public async Task BusyServer_AsksToTryAgainLater()
+    {
+        var (host, cut) = await OpenAsync(api => api.GenerateFailWith = ApiExceptions.Create(HttpStatusCode.TooManyRequests));
+        using var _ = host;
+
+        await cut.Find("#insights-generate").ClickAsync(new());
+
+        await Assert.That(cut.Find("[role=alert]").TextContent).Contains("gleich noch einmal");
+    }
+
+    [Test]
     public async Task Failure_ShowsAPlainMessage()
     {
         var (host, cut) = await OpenAsync(api => api.GenerateFailWith = new InvalidOperationException("geheime Details"));

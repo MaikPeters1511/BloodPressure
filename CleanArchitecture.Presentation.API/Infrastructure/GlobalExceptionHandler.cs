@@ -1,5 +1,6 @@
 using CleanArchitecture.Application.BloodPressures;
 using CleanArchitecture.Application.Export;
+using CleanArchitecture.Application.Tips;
 using CleanArchitecture.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,16 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             {
                 Status = StatusCodes.Status409Conflict,
                 Title = "Konflikt",
+                Detail = exception.Message
+            };
+        }
+        else if (exception is ModelBusyException busy)
+        {
+            httpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(busy.RetryAfter.TotalSeconds)).ToString();
+            problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Zu viele Anfragen",
                 Detail = exception.Message
             };
         }

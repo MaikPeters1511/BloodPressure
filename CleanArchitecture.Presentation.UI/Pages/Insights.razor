@@ -175,6 +175,9 @@
             case HttpStatusCode.Forbidden:
                 _needsConsent = true;
                 break;
+            case HttpStatusCode.TooManyRequests:
+                _message = L["Insights_Busy"].Value;
+                break;
             default:
                 Logger.LogError(exception, "{Message}", logMessage);
                 _message = L["Error_Generic"].Value;

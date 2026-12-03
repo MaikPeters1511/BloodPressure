@@ -5,7 +5,8 @@ Bezug: Epic 11, [ADR 0008](adr/0008-lokales-llm-lm-studio.md), [Regelwerk](../Us
 ## Stand
 - Die Tipps kommen **aus dem Regelwerk**. Ein Modell wird nur mit `Insights__UseModel=true` gefragt (Standard `false`).
 - Der Client spricht eine OpenAI-kompatible Schnittstelle (`Llm__Endpoint`, `Llm__Model`, optional `Llm__ApiKey`). Zeitlimit `Insights__TimeoutSeconds` (60), ein Wiederholversuch; nach 4 Fehlern in Folge wird das Modell 30 Sekunden nicht angesprochen. Weiterleitungen werden nicht befolgt.
-- **Nicht in Produktion einschalten:** Qualitätstest nicht bestanden, Wartezeit je Nutzer, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe fehlen.
+- Lastgrenzen (nur Modellaufrufe): unveränderte Daten 24 Stunden aus dem Zwischenspeicher, `Insights__CooldownMinutes` (10) je Nutzer, `Insights__MaxConcurrent` (2), darüber 429. Alles liegt im Arbeitsspeicher **einer** Instanz; Widerruf und Löschen des Profils verwerfen die Tipps.
+- **Nicht in Produktion einschalten:** Qualitätstest mit fachlicher Prüfung steht aus.
 - Das Modell wird auch später nicht gefragt, wenn eine Messung stark erhöht ist oder zu wenige Messungen vorliegen.
 - Die Funktion ist **standardmäßig aus** (`Insights__Enabled=false`, alle Aufrufe unter `/api/v1/insights` liefern 404).
 - Die Inhalte sind **fachlich nicht freigegeben**. Nicht für echte Nutzer einschalten, bevor die Freigabe im Regelwerk dokumentiert ist.

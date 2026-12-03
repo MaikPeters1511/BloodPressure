@@ -63,7 +63,11 @@ LlmEndpointPolicy.Validate(
 var modelTimeout = TimeSpan.FromSeconds(Math.Clamp(builder.Configuration.GetValue("Insights:TimeoutSeconds", 60), 1, 300));
 // Der äußere Rahmen liegt etwas über dem Zeitlimit des Clients, damit dessen Circuit Breaker die Überschreitung sieht.
 builder.Services.AddSingleton(new InsightModelOptions(
-    builder.Configuration.GetValue("Insights:UseModel", false), modelTimeout + TimeSpan.FromSeconds(5)));
+    builder.Configuration.GetValue("Insights:UseModel", false), modelTimeout + TimeSpan.FromSeconds(5))
+{
+    Cooldown = TimeSpan.FromMinutes(Math.Clamp(builder.Configuration.GetValue("Insights:CooldownMinutes", 10), 0, 1440)),
+    MaxConcurrent = Math.Clamp(builder.Configuration.GetValue("Insights:MaxConcurrent", 2), 1, 16)
+});
 builder.AddInsightGenerator(modelTimeout);
 builder.Services.AddSingleton<ModelTips>();
 

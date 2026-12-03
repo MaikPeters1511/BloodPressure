@@ -33,5 +33,8 @@ Bereits vorhandene Einträge in alten Logs werden durch E11-01 nicht entfernt; w
 
 | Client: keine Weiterleitungen, lokal ohne Proxy, SDK-Logging und versteckte Wiederholungen aus, Circuit Breaker | `OpenAiInsightGeneratorTests` |
 
+## Nachtrag: Lastgrenzen
+Wartezeit je Nutzer, Zwischenspeicher und Begrenzung gleichzeitiger Modellaufrufe sind umgesetzt (`InsightLimitTests`). Sie gelten je Instanz. Regel-Tipps unterliegen weiter nur dem allgemeinen Limit (E11-03).
+
 ## Noch offen
-Wartezeit, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe. **Vor `Insights__UseModel=true` in Produktion nötig.**
+Fachliche Prüfung der Modellantworten; verteilter Zwischenspeicher bei mehreren Instanzen.

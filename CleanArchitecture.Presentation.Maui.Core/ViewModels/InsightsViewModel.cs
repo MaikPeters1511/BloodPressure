@@ -202,6 +202,10 @@ public sealed partial class InsightsViewModel : ObservableObject
             case HttpStatusCode.Forbidden:
                 NeedsConsent = true;
                 break;
+            case HttpStatusCode.TooManyRequests:
+                Message = _l["Insights_Busy"];
+                _dialogs.Announce(Message);
+                break;
             default:
                 _logger.LogError(exception, "{Message}", logMessage);
                 Message = _l["Error_Generic"];
