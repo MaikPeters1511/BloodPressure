@@ -16,6 +16,11 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     open-pull-requests-limit: 5
+    ignore:
+      # Microsoft.EntityFrameworkCore.Design 11.0.0 verlangt Roslyn genau in 5.9.0. Diese Regel entfernen bzw. anheben,
+      # sobald eine neue EF-Version eine neuere Roslyn-Version verlangt (der Build bricht bei Abweichungen mit NU1608 ab).
+      - dependency-name: "Microsoft.CodeAnalysis*"
+        versions: [">5.9.0"]
     groups:
       # Roslyn-Pakete müssen auf derselben Version bleiben (siehe API-Projekt).
       roslyn:
