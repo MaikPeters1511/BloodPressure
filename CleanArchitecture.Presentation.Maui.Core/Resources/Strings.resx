@@ -161,4 +161,25 @@
   <data name="Login_ForgotDescription" xml:space="preserve"><value>Link zum Zurücksetzen des Passworts an die eingegebene Adresse senden</value></data>
   <data name="Login_ForgotNeedsEmail" xml:space="preserve"><value>Bitte gib deine E-Mail-Adresse ein.</value></data>
   <data name="Login_ForgotSent" xml:space="preserve"><value>Falls ein Konto mit dieser Adresse existiert, haben wir dir eine E-Mail geschickt. Öffne den Link in der Mail im Browser, um ein neues Passwort zu setzen.</value></data>
+  <data name="Insights_Title" xml:space="preserve"><value>Persönliche Tipps</value></data>
+  <data name="Insights_Intro" xml:space="preserve"><value>Allgemeine Hinweise aus deinen Messwerten der letzten 30 Tage.</value></data>
+  <data name="Insights_Off" xml:space="preserve"><value>Diese Funktion ist auf diesem Server nicht eingeschaltet.</value></data>
+  <data name="Insights_NeedConsent" xml:space="preserve"><value>Für Tipps brauchen wir deine Einwilligung. Du findest sie im Profil.</value></data>
+  <data name="Insights_ToProfile" xml:space="preserve"><value>Zum Profil</value></data>
+  <data name="Insights_Generate" xml:space="preserve"><value>Tipps erzeugen</value></data>
+  <data name="Insights_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Insights_Working" xml:space="preserve"><value>Die Tipps werden erstellt …</value></data>
+  <data name="Insights_Done" xml:space="preserve"><value>Die Tipps sind fertig.</value></data>
+  <data name="Insights_Cancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
+  <data name="Insights_Doctor" xml:space="preserve"><value>Bitte ärztlich abklären</value></data>
+  <data name="Insights_Observations" xml:space="preserve"><value>Beobachtungen</value></data>
+  <data name="Insights_Tips" xml:space="preserve"><value>Tipps</value></data>
+  <data name="Insights_Measuring" xml:space="preserve"><value>Messen</value></data>
+  <data name="Insights_Lifestyle" xml:space="preserve"><value>Alltag</value></data>
+  <data name="Insights_SourceRules" xml:space="preserve"><value>Aus festen Regeln erstellt, ohne KI-Modell.</value></data>
+  <data name="Insights_ConsentLabel" xml:space="preserve"><value>Tipps aus meinen Messwerten erstellen</value></data>
+  <data name="Insights_ConsentHint" xml:space="preserve"><value>Dafür werden deine Messwerte und, falls angegeben, Größe und Gewicht auf dem Server ausgewertet. Die Tipps werden nicht gespeichert. Du kannst die Einwilligung jederzeit widerrufen.</value></data>
+  <data name="Insights_ConsentOn" xml:space="preserve"><value>Persönliche Tipps sind eingeschaltet.</value></data>
+  <data name="Insights_ConsentOff" xml:space="preserve"><value>Persönliche Tipps sind ausgeschaltet.</value></data>
+  <data name="Insights_Open" xml:space="preserve"><value>Tipps ansehen</value></data>
 </root>

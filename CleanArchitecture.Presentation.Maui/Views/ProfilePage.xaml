@@ -79,6 +79,23 @@
             <Label Text="{Binding StatusMessage}"
                    IsVisible="{Binding StatusMessage, Converter={StaticResource IsNotNullConverter}}" />
 
+            <!-- Persönliche Tipps: nur sichtbar, wenn der Server sie anbietet; BindingContext wird in ProfilePage.xaml.cs gesetzt. -->
+            <VerticalStackLayout x:Name="InsightsPanel" x:DataType="vm:InsightsConsentViewModel" Spacing="8"
+                                 IsVisible="{Binding IsAvailable}" AutomationId="InsightsSection">
+                <Label Text="{loc:Translate Insights_Title}" Style="{StaticResource SubHeadline}"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Switch IsToggled="{Binding IsGranted}" MinimumHeightRequest="44" AutomationId="InsightsConsentSwitch"
+                            SemanticProperties.Description="{loc:Translate Insights_ConsentLabel}" />
+                    <Label Grid.Column="1" Text="{loc:Translate Insights_ConsentLabel}" VerticalOptions="Center" />
+                </Grid>
+                <Label Text="{loc:Translate Insights_ConsentHint}" FontSize="13" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullConverter}}"
+                       TextColor="{AppThemeBinding Light=#B02A37, Dark=#EA868F}" />
+                <Button Text="{loc:Translate Insights_Open}" Command="{Binding OpenCommand}" IsVisible="{Binding IsGranted}"
+                        MinimumHeightRequest="44" Style="{StaticResource OutlineButton}" AutomationId="InsightsOpenButton" />
+            </VerticalStackLayout>
+
             <!-- Zwei-Faktor-Anmeldung: eigener Zustand (TwoFactorViewModel), BindingContext wird in ProfilePage.xaml.cs gesetzt. -->
             <VerticalStackLayout x:Name="TwoFactorPanel" x:DataType="vm:TwoFactorViewModel" Spacing="12" AutomationId="TwoFactorSection">
                 <Label Text="{Binding Title}" Style="{StaticResource SubHeadline}"

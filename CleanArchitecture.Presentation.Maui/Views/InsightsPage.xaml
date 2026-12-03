@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:CleanArchitecture.Presentation.Maui.Localization"
+             xmlns:vm="clr-namespace:CleanArchitecture.Presentation.Maui.Core.ViewModels;assembly=CleanArchitecture.Presentation.Maui.Core"
+             x:Class="CleanArchitecture.Presentation.Maui.Views.InsightsPage"
+             x:DataType="vm:InsightsViewModel"
+             Title="{loc:Translate Insights_Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12" MaximumWidthRequest="560">
+            <Label Text="{loc:Translate Insights_Title}" Style="{StaticResource Headline}"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="{loc:Translate Insights_Intro}" FontSize="13" />
+
+            <Label Text="{Binding Message}" IsVisible="{Binding Message, Converter={StaticResource IsNotNullConverter}}"
+                   TextColor="{AppThemeBinding Light=#B02A37, Dark=#EA868F}" />
+
+            <Label Text="{loc:Translate Insights_Off}" IsVisible="{Binding IsOff}" AutomationId="InsightsOff" />
+
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding NeedsConsent}">
+                <Label Text="{loc:Translate Insights_NeedConsent}" AutomationId="InsightsNeedConsent" />
+                <Button Text="{loc:Translate Insights_ToProfile}" Command="{Binding OpenProfileCommand}"
+                        MinimumHeightRequest="44" Style="{StaticResource OutlineButton}" AutomationId="InsightsToProfileButton" />
+            </VerticalStackLayout>
+
+            <Button Text="{loc:Translate Insights_Generate}" Command="{Binding GenerateCommand}" IsVisible="{Binding CanGenerate}"
+                    MinimumHeightRequest="44" AutomationId="InsightsGenerateButton" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{loc:Translate Insights_Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"
+                    MinimumHeightRequest="44" Style="{StaticResource OutlineButton}" AutomationId="InsightsCancelButton" />
+            <Label Text="{Binding StatusMessage}" IsVisible="{Binding StatusMessage, Converter={StaticResource IsNotNullConverter}}"
+                   AutomationId="InsightsStatus" />
+
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding HasResult}">
+                <!-- Der Arzthinweis steht immer vor allem anderen. -->
+                <Border IsVisible="{Binding HasDoctorHint}" Padding="12" StrokeThickness="2"
+                        Stroke="{AppThemeBinding Light=#B02A37, Dark=#EA868F}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{loc:Translate Insights_Doctor}" Style="{StaticResource SubHeadline}"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{Binding DoctorHint}" AutomationId="InsightsDoctorHint" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{loc:Translate Insights_Observations}" Style="{StaticResource SubHeadline}"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Observations}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="{loc:Translate Insights_Tips}" Style="{StaticResource SubHeadline}"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Tips}" Spacing="8" AutomationId="InsightsTips">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InsightTipItem">
+                            <Border Padding="12" SemanticProperties.Description="{Binding Summary}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding CategoryText}" FontSize="13" />
+                                    <Label Text="{Binding Text}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="{Binding SourceText}" FontSize="13" />
+                <Label Text="{Binding Disclaimer}" FontSize="13" AutomationId="InsightsDisclaimer" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

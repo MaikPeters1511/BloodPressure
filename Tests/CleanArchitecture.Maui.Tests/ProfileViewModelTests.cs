@@ -265,6 +265,18 @@ public class ProfileViewModelTests
     }
 
     [Test]
+    public async Task Delete_RaisesDeleted_SoDependentStateCanReload()
+    {
+        var vm = await CreateAsync(new ProfileDto(42, 180, 82.5m));
+        var raised = 0;
+        vm.Deleted += () => raised++;
+
+        await vm.DeleteCommand.ExecuteAsync(null);
+
+        await Assert.That(raised).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Delete_ConfirmedClearsFields_AndDeclinedDoesNothing()
     {
         var vm = await CreateAsync(new ProfileDto(42, 180, 82.5m));

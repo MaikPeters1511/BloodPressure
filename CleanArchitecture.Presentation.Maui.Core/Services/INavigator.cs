@@ -8,4 +8,6 @@ public interface INavigator
     Task GoToMeasurementsAsync();
 
     Task GoToProfileAsync();
+
+    Task GoToInsightsAsync();
 }

@@ -40,6 +40,9 @@ public sealed partial class ProfileViewModel : ObservableObject
 
     public ObservableCollection<string> Errors { get; } = [];
 
+    /// <summary>Nach dem Löschen: Der Server hat damit auch die Einwilligung in persönliche Tipps widerrufen.</summary>
+    public event Action? Deleted;
+
     // --- Darstellung (je Gerät, lokal) ---
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsThemeSystem), nameof(IsThemeLight), nameof(IsThemeDark))]
@@ -212,6 +215,7 @@ public sealed partial class ProfileViewModel : ObservableObject
             Show(new ProfileDto(null, null, null));
             StatusMessage = _l["Profile_Deleted"];
             _dialogs.Announce(StatusMessage);
+            Deleted?.Invoke();
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
