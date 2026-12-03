@@ -16,3 +16,8 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     open-pull-requests-limit: 5
+    groups:
+      # Roslyn-Pakete müssen auf derselben Version bleiben (siehe API-Projekt).
+      roslyn:
+        patterns:
+          - "Microsoft.CodeAnalysis*"
