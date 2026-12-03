@@ -56,6 +56,13 @@ public class BloodPressureRepository(AddPostgresSqlDbContext context) : IBloodPr
         return rows.OrderBy(r => r.Day).ToList();
     }
 
+    public async Task<IReadOnlyList<BloodPressure>> GetBetweenAsync(
+        string userId, DateTime from, DateTime to, CancellationToken cancellationToken = default)
+        => await context.BloodPressures.AsNoTracking()
+            .Where(b => b.UserId == userId && b.DateTime >= from && b.DateTime <= to)
+            .OrderBy(b => b.DateTime)
+            .ToListAsync(cancellationToken);
+
     public async Task<BloodPressure?> GetByIdAsync(int id, string userId, CancellationToken cancellationToken = default)
         => await context.BloodPressures.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, cancellationToken);
 

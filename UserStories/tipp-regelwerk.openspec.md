@@ -1,6 +1,6 @@
 # Change: Regelwerk und Tipp-Katalog für persönliche Tipps
 
-> **Status:** proposed · **Fachlich UNGEPRÜFT** – darf so nicht an Nutzer ausgeliefert werden.
+> **Status:** in-progress · **Fachlich UNGEPRÜFT** – darf so nicht an Nutzer ausgeliefert werden.
 > Ablage: `UserStories/tipp-regelwerk.openspec.md` · Bezug: Epic 11 (T11.3), [ADR 0008](../docs/adr/0008-lokales-llm-lm-studio.md), [ADR 0005](../docs/adr/0005-esc-2024-classification.md)
 
 ## 1. Proposal (Why & What)
@@ -93,6 +93,7 @@ Das System SHALL höchstens 5 Tipps liefern: zuerst die zutreffenden Mess-Tipps 
 |---|---|
 | Zeitraum | Standard letzte 30 Tage |
 | Anzahl, Mittel, Min, Max | Systolisch, Diastolisch, Puls |
+| Rundung | Mittelwerte werden kaufmännisch auf ganze mmHg gerundet und erst dann verglichen, damit Hinweis und Kategorie zum angezeigten Wert passen |
 | Kategorie des Mittels | `BloodPressureClassifier` (ADR 0005) |
 | Trend | Mittel Systolisch minus Mittel des gleich langen Vorzeitraums; ≥ +5 „steigend“, ≤ −5 „sinkend“, sonst „stabil“; bei weniger als 5 Messungen im Vorzeitraum keine Aussage |
 | Streuung | Standardabweichung Systolisch; ≥ 12 mmHg „schwankend“ |
@@ -149,7 +150,8 @@ Bewusst **nicht** im Katalog (ADR 0008): Trinkmengen, Kalium oder Salzersatz, Fa
 - [x] R1 (po) Entwurf Regelwerk und Katalog (DE/EN)
 - [ ] R2 (po/doc) Quellen belegen: weitgehend erledigt (Abschnitt 2); offen: Notfall-Symptome (D1), Schlaf und Stress (L6, L7), WHO-Bewegungsempfehlung
 - [ ] R3 (fachliche Prüfung) Texte und Schwellen freigeben, Prüfer und Datum dokumentieren
-- [ ] R4 (backend) Tests je Scenario, dann Regelwerk und Katalog umsetzen (Epic 11, T11.4 und T11.6)
+- [x] R4 (backend) Tests je Scenario, dann Regelwerk und Katalog umsetzen (Epic 11, T11.4 und T11.6)
+  - Ausgeliefert wird nur mit `Insights__Enabled=true` (Standard aus), bis R3 erledigt ist
 
 ## 10. Acceptance Criteria (DoD)
 - [ ] Offene Fragen beantwortet, Quellen belegt, fachliche Freigabe dokumentiert.

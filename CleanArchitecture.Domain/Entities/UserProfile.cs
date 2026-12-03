@@ -23,6 +23,16 @@ public class UserProfile
     public decimal? WeightKg { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
+    /// <summary>Zeitpunkt der Einwilligung in persönliche Tipps; <c>null</c> = keine Einwilligung.</summary>
+    public DateTime? InsightsConsentAt { get; private set; }
+
+    /// <summary>Erteilt oder widerruft die Einwilligung. Erneutes Erteilen behält den ersten Zeitpunkt.</summary>
+    public void SetInsightsConsent(bool granted, DateTime nowUtc)
+    {
+        InsightsConsentAt = granted ? InsightsConsentAt ?? nowUtc : null;
+        UpdatedAt = nowUtc;
+    }
+
     public bool IsEmpty => BirthYear is null && HeightCm is null && WeightKg is null;
 
     /// <summary>Ersetzt alle Angaben. <c>null</c> löscht die jeweilige Angabe. Prüft die Grenzen.</summary>
