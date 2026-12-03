@@ -191,6 +191,55 @@ public sealed class FakeNavigator : INavigator
     public Task GoToLoginAsync() { Visited.Add("login"); return Task.CompletedTask; }
     public Task GoToMeasurementsAsync() { Visited.Add("measurements"); return Task.CompletedTask; }
     public Task GoToProfileAsync() { Visited.Add("profile"); return Task.CompletedTask; }
+    public Task GoToInsightsAsync() { Visited.Add("insights"); return Task.CompletedTask; }
+}
+
+/// <summary>Tipps-API. <c>Enabled = false</c> entspricht dem Server mit abgeschalteter Funktion (404).</summary>
+public sealed class FakeInsightApi : IInsightApi
+{
+    public bool Enabled { get; set; } = true;
+    public bool Granted { get; set; } = true;
+    public Exception? GenerateFailWith { get; set; }
+    public Exception? ConsentFailWith { get; set; }
+    public TaskCompletionSource? Gate { get; set; }
+    public List<InsightRequest> Requests { get; } = [];
+    public List<bool> ConsentChanges { get; } = [];
+
+    public InsightDto Result { get; set; } = new(
+        new DateTime(2026, 11, 4, 12, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 5, 12, 0, 0, DateTimeKind.Utc),
+        new DateTime(2026, 11, 4, 12, 0, 0, DateTimeKind.Utc), "rules",
+        ["Beobachtung eins"], [new InsightTipDto("Weniger Salz", "Salztext", "lifestyle"), new InsightTipDto("Ruhig messen", "Messtext", "measuring")],
+        "Sprich mit deiner Ärztin.", "Keine Diagnose.");
+
+    private static ApiException Off() => ApiExceptions.Create(HttpStatusCode.NotFound);
+
+    public Task<InsightConsentDto> GetConsentAsync(CancellationToken cancellationToken = default)
+        => Enabled ? Task.FromResult(Consent()) : Task.FromException<InsightConsentDto>(Off());
+
+    public Task<InsightConsentDto> SetConsentAsync(InsightConsentRequest request, CancellationToken cancellationToken = default)
+    {
+        ConsentChanges.Add(request.Granted);
+        if (ConsentFailWith is not null)
+        {
+            return Task.FromException<InsightConsentDto>(ConsentFailWith);
+        }
+
+        Granted = request.Granted;
+        return Task.FromResult(Consent());
+    }
+
+    public async Task<InsightDto> GenerateAsync(InsightRequest request, CancellationToken cancellationToken = default)
+    {
+        Requests.Add(request);
+        if (Gate is not null)
+        {
+            await Gate.Task.WaitAsync(cancellationToken);
+        }
+
+        return GenerateFailWith is not null ? throw GenerateFailWith : Result;
+    }
+
+    private InsightConsentDto Consent() => new(Granted, Granted ? new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc) : null);
 }
 
 public sealed class FakeDialogs : IDialogService

@@ -71,6 +71,8 @@ public static class MauiProgram
         services.AddTransient<NotificationsViewModel>();
         services.AddTransient<ProfileViewModel>();
         services.AddTransient<TwoFactorViewModel>();
+        services.AddTransient<InsightsViewModel>();
+        services.AddTransient<InsightsConsentViewModel>();
         services.AddTransient<LoginPage>();
         services.AddTransient<MeasurementsPage>();
         services.AddTransient<StatisticsPage>();
@@ -78,6 +80,7 @@ public static class MauiProgram
         services.AddTransient<RemindersPage>();
         services.AddTransient<NotificationsPage>();
         services.AddTransient<ProfilePage>();
+        services.AddTransient<InsightsPage>();
 
         return builder.Build();
     }

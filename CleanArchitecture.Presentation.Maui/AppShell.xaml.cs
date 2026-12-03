@@ -14,6 +14,8 @@ public partial class AppShell : Shell
         InitializeComponent();
         // Das Profil ist keine Tab-Seite, sondern wird über die Navigationsleiste der Messwerte geöffnet.
         Routing.RegisterRoute("profile", typeof(Views.ProfilePage));
+        // Die Tipps werden aus dem Profil heraus geöffnet; ob es sie gibt, entscheidet der Server.
+        Routing.RegisterRoute("insights", typeof(Views.InsightsPage));
         _counter = counter;
         _session = session;
         counter.Changed += UpdateNotificationsTitle;
