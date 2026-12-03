@@ -43,6 +43,19 @@ Apple M5 Pro, 24 GB RAM: `llama-3.2-3b-instruct` (Q4_K_M, 2,02 GB) lädt in etwa
 LMSTUDIO_URL=http://localhost:1234/v1 LMSTUDIO_MODEL=llama-3.2-3b-instruct dotnet test --project Tests/CleanArchitecture.Tests -- --treenode-filter "/*/*/LmStudioManualTests/*"
 ```
 
+## Probe mit Gemma 4 E4B (2026-12-03)
+`gemma-4-e4b-it-mlx` (6,86 GB, Kontext 8192), gleicher Client und Prompt, 20 synthetische Anfragen:
+
+| | Gemma 4 E4B (20) | Llama 3.2 3B (10) |
+|---|---|---|
+| Prüfung bestanden, Deutsch | 10 von 10 | 4 von 5 |
+| Prüfung bestanden, Englisch | 10 von 10 | 0 von 5 |
+| Antwortzeit | Median 3,5 s, höchstens 7,7 s | etwa 3 s |
+
+Inhaltlich bleiben die Tipps sehr allgemein, unterscheiden sich zwischen 116/68 und 150/94 kaum, sind weniger konkret als der Regelkatalog und enthalten vereinzelt Grammatikfehler. Keine fachliche Prüfung, kleine Stichprobe: **das Modell bleibt ausgeschaltet.**
+
+Beobachtet: Die .NET-Bibliothek reicht `minItems`/`maxItems` nur als Beschreibungstext weiter. Ohne Anzahl im Prompt lieferte Gemma eine leere Liste; die Anzahl steht deshalb im Prompt, und die Antwortprüfung verwirft leere oder zu lange Listen.
+
 ## Serverbetrieb
 Für einen Server ist LM Studio nicht gedacht. Infrage kommt ein anderer Dienst mit OpenAI-kompatibler Schnittstelle (zum Beispiel der Server von llama.cpp oder vLLM) hinter derselben Konfiguration. **Beides wurde nicht erprobt.** Liegt der Dienst nicht auf demselben Rechner, verlassen Daten den Rechner; dafür braucht es in Produktion `Llm__AllowRemote=true`, sonst startet die API nicht.
 
