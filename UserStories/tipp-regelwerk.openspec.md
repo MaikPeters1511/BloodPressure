@@ -9,16 +9,28 @@
 - **Impact:** Application (Regelwerk, Katalog), Tests; keine Schemaänderung.
 
 ## 2. Quellenlage
-| Inhalt | Quelle | Stand der Prüfung |
-|---|---|---|
-| Kategorien (< 120/70, 120–139/70–89, ≥ 140/90), Grenze 180/110 | ESC 2024, Eur Heart J 2024;45:3912 | in ADR 0005 gegen den Leitlinientext geprüft |
-| Messtechnik (Ruhe, Haltung, Wiederholung, morgens und abends) | ESC 2024 bzw. ESH-Empfehlungen zur Heimmessung | **nicht** gegen das Original geprüft |
-| Salz unter 5 g am Tag | WHO-Leitlinie zur Natriumzufuhr | **nicht** gegen das Original geprüft |
-| Mindestens 150 Minuten moderate Bewegung je Woche | WHO-Bewegungsempfehlungen 2020 | **nicht** gegen das Original geprüft |
-| Alkohol, Gewicht, Schlaf, Stress, Rauchen | ESC 2024, Lebensstil | **nicht** gegen das Original geprüft |
-| Schwellen für Trend, Streuung, Messzeiten, Anzahl | eigene Festlegung | keine Quelle, zu bestätigen |
+Geprüft am 2026-12-03 durch einen Recherche-Agenten. **ESC** = ESC 2024, Eur Heart J 2024;45:3912, [Originaltext](https://academic.oup.com/eurheartj/article/45/38/3912/7741010), lesbar nur bis etwa Abschnitt 8.3.4 (Abschnitte 8.4 bis 12 nicht gelesen, Empfehlungstabellen nur als Bild). **WHO** = [Faktenblatt Salzreduktion](https://www.who.int/news-room/fact-sheets/detail/salt-reduction), Stand 11.05.2026. Das ist eine Textprüfung, **keine fachliche Freigabe**.
 
-Die nicht geprüften Zuordnungen stammen aus allgemeinem Fachwissen und sind vor der Freigabe zu belegen.
+| Inhalt | Befund | Fundstelle | Folge |
+|---|---|---|---|
+| Praxis-Kategorien < 120/70, 120–139/70–89, ≥ 140/90 | belegt | ESC 6.1, ADR 0005 | – |
+| **Heimwerte:** Bluthochdruck ab Mittel ≥ 135/85; erhöht 120–134 oder 70–84 (Tabelle 5: „bis < 135/85“) | belegt; die App nutzt Praxisgrenzen | ESC 5.2.3, Tabelle 5 | offene Frage 5 |
+| Messtechnik: 5 Minuten Ruhe, Rücken angelehnt, Beine nicht übereinander, Arm abgestützt, 30 Minuten vorher kein Sport, Koffein, Tabak (für zu Hause per Verweis auf die Praxisregeln) | belegt | ESC 5.2.2, 5.2.3 | M1 |
+| Zwei Messungen im Abstand von 1–2 Minuten, morgens und abends, 3 bis 7 Tage; morgens vor Frühstück und Medikamenten, nicht direkt nach dem Aufwachen | belegt | ESC 5.2.3, Abbildung 4 | M2–M4 |
+| „Nicht sprechen“, „Arm auf Herzhöhe“ | in den gelesenen Abschnitten nicht gefunden | – | nicht in M1 |
+| Salz: etwa 2 g Natrium (etwa 5 g Salz) am Tag oder weniger; WHO: unter 5 g | belegt | ESC 8.2.1.1, WHO | L1 |
+| Salzquellen: Brot, verarbeitetes Fleisch, Snacks, Würzsoßen, verarbeitete Lebensmittel (Käse nicht genannt) | belegt | WHO | L1 |
+| Bewegung: mindestens 150 Minuten moderat je Woche (oder 75 intensiv), dazu Krafttraining 2- bis 3-mal | belegt (WHO-Empfehlung 2020 nicht gelesen, Seite durch CAPTCHA gesperrt) | ESC 8.2.2 | L2 |
+| Vorsicht bei intensivem Sport: relative Gegenanzeige in Ruhe über 200/110 | belegt; L2a greift schon ab 180/110 (**eigene, vorsichtigere** Festlegung) | ESC 8.2.2 | L2a |
+| Alkohol: höchstens 100 g reiner Alkohol je Woche, am gesündesten wohl keiner | belegt | ESC 8.2.4 | L4 |
+| Gewicht: 5 kg weniger gehen mit etwa 4,4/3,6 mmHg weniger einher; 5–10 % Abnahme verbessern den Blutdruck | belegt; die Bedingung BMI ≥ 25 ist eigene Festlegung | ESC 8.2.3 | L3 |
+| Rauchstopp senkt das Herz-Kreislauf-Risiko, **nicht** den Blutdruck | belegt | ESC 8.2.5, Abbildung 17 | L5 |
+| Schlafgewohnheiten, Stress | **keine Empfehlung gefunden** (nur Schlafapnoe, 7.6.4) | – | L6, L7 gesperrt |
+| Kein Kalium-Tipp: Vorsicht bei Nierenerkrankung und bestimmten Medikamenten | belegt | ESC 8.2.1.2 | Ausschluss |
+| Ab 180/110 hypertensiven Notfall abklären (7.2 schreibt „> 180/110“) | belegt | ESC 5.3.2, 7.2 | D1 |
+| Notfall-Symptome und Notruf-Text in D1 | **nicht geprüft** (Abschnitt 10.1 nicht lesbar) | – | vor Freigabe belegen |
+| Niedrige Werte: nur Definition der orthostatischen Hypotonie, keine feste Grenze in den gelesenen Abschnitten | – | ESC 5.2.2 | offene Frage 2 |
+| Schwellen für Trend, Streuung, Messzeiten, Anzahl | eigene Festlegung | – | offene Frage 4 |
 
 ## 3. Requirements (Delta)
 
@@ -59,7 +71,7 @@ Wenn D1 gilt, SHALL der Bewegungstipp L2 durch L2a ersetzt werden.
 - **THEN** enthält die Liste L2a und nicht L2
 
 #### Requirement: Auswahl
-Das System SHALL höchstens 5 Tipps liefern: zuerst die zutreffenden Mess-Tipps (höchstens 2, Reihenfolge M3, M2, M4, M1), dann Lebensstil-Tipps in der Reihenfolge L1, L2/L2a, L3, L4, L5, L6, L7, soweit ihre Bedingung zutrifft.
+Das System SHALL höchstens 5 Tipps liefern: zuerst die zutreffenden Mess-Tipps (höchstens 2, Reihenfolge M3, M2, M4, M1), dann Lebensstil-Tipps in der Reihenfolge L1, L2/L2a, L3, L4, L5, soweit ihre Bedingung zutrifft. L6 und L7 SHALL nicht ausgeliefert werden, solange sie nicht belegt sind.
 
 ##### Scenario: Viele zutreffende Tipps
 - **GIVEN** Mittel 150/95, BMI 31, 10 Messungen, 90 % morgens
@@ -101,31 +113,31 @@ B1 bis B6 erscheinen nur ab 5 Messungen. Bei D1 wird B1 nicht gezeigt, damit kei
 ## 7. Tipp-Katalog
 | ID | Bedingung | Deutsch | English |
 |---|---|---|---|
-| M1 | immer | **Ruhig messen:** Setz dich vor dem Messen 5 Minuten ruhig hin, Rücken angelehnt, Füße am Boden, Arm auf Herzhöhe, und sprich dabei nicht. | **Measure calmly:** Sit quietly for 5 minutes first, back supported, feet flat, arm at heart level, and do not talk. |
-| M2 | ≥ 80 % morgens oder ≥ 80 % abends | **Zu zwei Tageszeiten messen:** Miss morgens und abends, damit das Bild vollständiger wird. | **Measure at two times:** Measure morning and evening for a fuller picture. |
-| M3 | weniger als 12 Messungen im Zeitraum | **Öfter messen:** Miss vor dem nächsten Arzttermin eine Woche lang täglich. | **Measure more often:** Measure daily for a week before your next appointment. |
+| M1 | immer | **Ruhig messen:** Verzichte 30 Minuten vorher auf Sport, Kaffee und Rauchen. Setz dich dann 5 Minuten ruhig hin, Rücken angelehnt, Beine nicht übereinander, Arm abgestützt. | **Measure calmly:** Avoid exercise, caffeine and tobacco for 30 minutes beforehand. Then sit quietly for 5 minutes, back supported, legs uncrossed, arm supported. |
+| M2 | ≥ 80 % morgens oder ≥ 80 % abends | **Zu zwei Tageszeiten messen:** Miss morgens vor dem Frühstück und vor Medikamenten (nicht direkt nach dem Aufwachen) und abends, möglichst immer zur gleichen Zeit. | **Measure at two times:** Measure in the morning before breakfast and any medication (not right after waking) and in the evening, at the same times if possible. |
+| M3 | weniger als 12 Messungen im Zeitraum | **Öfter messen:** Miss vor dem nächsten Arzttermin 3 bis 7 Tage lang morgens und abends. | **Measure more often:** Before your next appointment, measure morning and evening for 3 to 7 days. |
 | M4 | schwankend | **Doppelt messen:** Miss zweimal im Abstand von 1 bis 2 Minuten und trag beide Werte ein. | **Measure twice:** Take two readings 1 to 2 minutes apart and record both. |
-| L1 | immer | **Weniger Salz:** Versuch, unter 5 g Salz am Tag zu bleiben. Brot, Wurst, Käse und Fertiggerichte enthalten oft viel davon. | **Less salt:** Aim for less than 5 g of salt a day. Bread, processed meat, cheese and ready meals often contain a lot. |
-| L2 | D1 gilt nicht | **Regelmäßig bewegen:** Ziel sind etwa 150 Minuten je Woche, bei denen du leicht ins Schnaufen kommst, zum Beispiel zügiges Gehen. Fang klein an. | **Stay active:** Aim for about 150 minutes a week of activity that makes you breathe harder, such as brisk walking. Start small. |
+| L1 | immer | **Weniger Salz:** Versuch, höchstens etwa 5 g Salz am Tag zu essen. Brot, Wurst, Snacks, Würzsoßen und andere verarbeitete Lebensmittel enthalten oft viel davon. | **Less salt:** Aim for no more than about 5 g of salt a day. Bread, processed meat, snacks, sauces and other processed foods often contain a lot. |
+| L2 | D1 gilt nicht | **Regelmäßig bewegen:** Ziel sind mindestens 150 Minuten je Woche, bei denen du leicht ins Schnaufen kommst, zum Beispiel zügiges Gehen, dazu 2- bis 3-mal Krafttraining. | **Stay active:** Aim for at least 150 minutes a week of activity that makes you breathe harder, such as brisk walking, plus strength training 2 to 3 times a week. |
 | L2a | D1 gilt | **Bewegung erst absprechen:** Kläre mit deiner Ärztin oder deinem Arzt, welche Belastung für dich passt, bevor du mehr trainierst. | **Check before exercising:** Ask your doctor what level of activity suits you before you do more. |
-| L3 | BMI ≥ 25 | **Gewicht im Blick:** Schon eine kleine, langsame Gewichtsabnahme kann den Blutdruck senken. | **Watch your weight:** Even a small, gradual weight loss can lower blood pressure. |
+| L3 | BMI ≥ 25 | **Gewicht im Blick:** Schon 5 bis 10 % weniger Körpergewicht kann den Blutdruck verbessern. | **Watch your weight:** Losing even 5 to 10 % of body weight can improve blood pressure. |
 | L4 | Kategorie erhöht oder Bluthochdruck | **Weniger Alkohol:** Je weniger, desto besser für den Blutdruck. | **Less alcohol:** The less you drink, the better for your blood pressure. |
 | L5 | immer | **Nicht rauchen:** Falls du rauchst, lohnt sich Aufhören für Herz und Gefäße. Dabei kannst du dir Hilfe holen. | **Do not smoke:** If you smoke, quitting helps your heart and blood vessels. Support is available. |
-| L6 | immer | **Gut schlafen:** Regelmäßige Schlafenszeiten und genug Schlaf tun dem Kreislauf gut. | **Sleep well:** Regular bedtimes and enough sleep are good for your circulation. |
-| L7 | immer | **Pausen einplanen:** Kurze Entspannungspausen, etwa ruhiges Atmen oder ein Spaziergang, helfen gegen Stress. | **Take breaks:** Short breaks, such as calm breathing or a walk, help against stress. |
+| L6 | **gesperrt, bis belegt** | **Gut schlafen:** Regelmäßige Schlafenszeiten und genug Schlaf tun dem Kreislauf gut. | **Sleep well:** Regular bedtimes and enough sleep are good for your circulation. |
+| L7 | **gesperrt, bis belegt** | **Pausen einplanen:** Kurze Entspannungspausen, etwa ruhiges Atmen oder ein Spaziergang, helfen gegen Stress. | **Take breaks:** Short breaks, such as calm breathing or a walk, help against stress. |
 
 Bewusst **nicht** im Katalog (ADR 0008): Trinkmengen, Kalium oder Salzersatz, Fasten, Nahrungsergänzungsmittel, Medikamente.
 
 ## 8. Offene Fragen (vor der Freigabe)
 1. Welche Fachquelle ist verbindlich, und **wer prüft und gibt die Texte frei**?
-2. Sollen niedrige Werte (z. B. unter 90/60) einen eigenen Hinweis bekommen? Bisher nicht vorgesehen.
+2. Sollen niedrige Werte (z. B. unter 90/60) einen eigenen Hinweis bekommen? Eine feste Grenze wurde nicht gefunden; Vorschlag: vorerst nein.
 3. Gelten die Tipps für Minderjährige? Vorschlag: unter 18 nur Mess-Tipps und Arzthinweis.
 4. Passen die eigenen Schwellen (Trend 5, Streuung 12, 80 %, 12 Messungen, 5 als Minimum)?
-5. Heimmessungen werden mit den ESC-Praxisgrenzen eingeordnet (ADR 0005, Einschränkungen). Sollen für Hinweis D2 niedrigere Heimwert-Grenzen gelten?
+5. Die App ordnet Heimmessungen mit den Praxisgrenzen ein (ADR 0005). ESC nennt für Heimwerte Bluthochdruck ab einem Mittel von 135/85. **Vorschlag:** D2 schon ab 135/85 zeigen, mit dem Text „Für Messungen zu Hause gilt das als zu hoch“; die Kategorien der App bleiben, bis ein eigenes ADR sie ändert.
 
 ## 9. Tasks
 - [x] R1 (po) Entwurf Regelwerk und Katalog (DE/EN)
-- [ ] R2 (po/doc) Quellen gegen die Originale prüfen und mit Fundstelle eintragen
+- [ ] R2 (po/doc) Quellen belegen: weitgehend erledigt (Abschnitt 2); offen: Notfall-Symptome (D1), Schlaf und Stress (L6, L7), WHO-Bewegungsempfehlung
 - [ ] R3 (fachliche Prüfung) Texte und Schwellen freigeben, Prüfer und Datum dokumentieren
 - [ ] R4 (backend) Tests je Scenario, dann Regelwerk und Katalog umsetzen (Epic 11, T11.4 und T11.6)
 
