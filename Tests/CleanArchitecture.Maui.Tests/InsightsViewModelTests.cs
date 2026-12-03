@@ -103,6 +103,17 @@ public class InsightsViewModelTests
     }
 
     [Test]
+    public async Task BusyServer_AsksToTryAgainLater()
+    {
+        var vm = await CreateAsync();
+        _api.GenerateFailWith = ApiExceptions.Create(HttpStatusCode.TooManyRequests);
+
+        await vm.GenerateCommand.ExecuteAsync(null);
+
+        await Assert.That(vm.Message).Contains("gleich noch einmal");
+    }
+
+    [Test]
     public async Task Failure_ShowsAPlainMessage()
     {
         var vm = await CreateAsync();

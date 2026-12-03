@@ -26,8 +26,12 @@ public static class ProfileHandler
         return ToDto(profile, time);
     }
 
-    public static async Task Handle(DeleteProfile command, IUserProfileRepository repository, CancellationToken ct)
-        => await repository.DeleteAsync(command.UserId, ct);
+    public static async Task Handle(DeleteProfile command, IUserProfileRepository repository, Tips.ModelTips model, CancellationToken ct)
+    {
+        // Mit dem Profil entfällt die Einwilligung; zwischengespeicherte Tipps dürfen nicht bleiben.
+        model.Forget(command.UserId);
+        await repository.DeleteAsync(command.UserId, ct);
+    }
 
     private static ProfileDto ToDto(UserProfile? profile, TimeProvider time)
         => profile is null

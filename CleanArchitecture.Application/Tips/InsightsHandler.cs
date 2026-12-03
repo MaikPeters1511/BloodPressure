@@ -23,8 +23,13 @@ public static class InsightsHandler
         => ToConsent(await profiles.GetAsync(query.UserId, ct));
 
     public static async Task<InsightConsentDto> Handle(
-        SetInsightConsent command, IUserProfileRepository profiles, TimeProvider time, CancellationToken ct)
+        SetInsightConsent command, IUserProfileRepository profiles, ModelTips model, TimeProvider time, CancellationToken ct)
     {
+        if (!command.Granted)
+        {
+            model.Forget(command.UserId);
+        }
+
         var profile = await profiles.GetAsync(command.UserId, ct);
         if (profile is null && !command.Granted)
         {
@@ -76,13 +81,16 @@ public static class InsightsHandler
         {
             var prompt = InsightPromptBuilder.Build(
                 evaluation, current, (int)Math.Round((to - from).TotalDays), profile.AgeAt(now), bmi, language);
-            if (await model.TryGenerateAsync(prompt, ct) is { } generated)
+            var answer = await model.RequestAsync(query.UserId, prompt, ct);
+            if (answer.Tips is { } generated)
             {
                 (source, tips) = ("model", generated);
             }
             else
             {
-                observations.Add(TipCatalog.ModelUnavailable(language));
+                observations.Add(answer.WaitFor is { } wait
+                    ? TipCatalog.ModelCooldown(wait, language)
+                    : TipCatalog.ModelUnavailable(language));
             }
         }
 

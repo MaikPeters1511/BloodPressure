@@ -182,4 +182,5 @@
   <data name="Insights_ConsentOn" xml:space="preserve"><value>Persönliche Tipps sind eingeschaltet.</value></data>
   <data name="Insights_ConsentOff" xml:space="preserve"><value>Persönliche Tipps sind ausgeschaltet.</value></data>
   <data name="Insights_Open" xml:space="preserve"><value>Tipps ansehen</value></data>
+  <data name="Insights_Busy" xml:space="preserve"><value>Der Server ist gerade ausgelastet. Bitte versuche es gleich noch einmal.</value></data>
 </root>

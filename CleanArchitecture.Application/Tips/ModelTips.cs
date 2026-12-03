@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using CleanArchitecture.Contracts;
@@ -17,7 +19,19 @@ public interface IInsightGenerator
 }
 
 /// <summary><c>UseModel</c> bleibt aus, bis ein Modell den Qualitätstest mit fachlicher Prüfung besteht (ADR 0008).</summary>
-public sealed record InsightModelOptions(bool UseModel, TimeSpan Timeout);
+public sealed record InsightModelOptions(bool UseModel, TimeSpan Timeout)
+{
+    public TimeSpan Cooldown { get; init; } = TimeSpan.FromMinutes(10);
+    public int MaxConcurrent { get; init; } = 2;
+}
+
+/// <summary>Ohne <c>Tips</c>: nicht verfügbar oder, mit <c>WaitFor</c>, noch in der Wartezeit.</summary>
+public sealed record ModelResult(IReadOnlyList<InsightTipDto>? Tips, TimeSpan? WaitFor);
+
+public sealed class ModelBusyException(TimeSpan retryAfter) : Exception("Das Modell ist ausgelastet.")
+{
+    public TimeSpan RetryAfter { get; } = retryAfter;
+}
 
 /// <summary>
 /// Baut den Prompt ausschließlich aus zusammengefassten Kennzahlen: keine Benutzerkennung, keine E-Mail, keine Einzelmessung,
@@ -145,14 +159,101 @@ public static partial class ModelAnswerValidator
 /// Holt Tipps vom Modell: höchstens zwei Versuche, jeder mit Zeitlimit. Protokolliert nur Dauer, Ergebnis und Fehlerart,
 /// nie Prompt, Antwort oder Werte.
 /// </summary>
-public sealed partial class ModelTips(IInsightGenerator generator, InsightModelOptions options, ILogger<ModelTips> logger)
+public sealed partial class ModelTips(IInsightGenerator generator, InsightModelOptions options, ILogger<ModelTips> logger, TimeProvider? time = null)
 {
+    /// <summary>So lange gilt ein Ergebnis bei unveränderten Daten.</summary>
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromHours(24);
+
+    private static readonly TimeSpan BusyRetry = TimeSpan.FromSeconds(30);
+
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly SemaphoreSlim _slots = new(options.MaxConcurrent, options.MaxConcurrent);
+    private readonly Lock _gate = new();
+
+    // Nur im Speicher dieser Instanz; bei mehreren Instanzen bräuchte es einen verteilten Zwischenspeicher.
+    private readonly Dictionary<string, Entry> _users = [];
+
+    private sealed record Entry(int Epoch, string? Fingerprint, IReadOnlyList<InsightTipDto>? Tips, DateTimeOffset? GeneratedAt);
+
+    /// <summary>
+    /// Tipps vom Modell unter den Lastgrenzen: unveränderte Daten kommen aus dem Zwischenspeicher, nach einem Ergebnis gilt
+    /// je Nutzer eine Wartezeit, und es laufen nur wenige Aufrufe gleichzeitig (sonst <see cref="ModelBusyException"/>).
+    /// </summary>
+    public async Task<ModelResult> RequestAsync(string userId, InsightPrompt prompt, CancellationToken cancellationToken)
+    {
+        var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{prompt.Language}\n{prompt.System}\n{prompt.User}")));
+        int epoch;
+        lock (_gate)
+        {
+            var now = _time.GetUtcNow();
+            Prune(now);
+            var entry = _users.GetValueOrDefault(userId);
+            if (entry?.Tips is { } cached && entry.Fingerprint == fingerprint && now - entry.GeneratedAt < CacheLifetime)
+            {
+                return new(cached, null);
+            }
+
+            if (entry?.GeneratedAt is { } last && last + options.Cooldown > now)
+            {
+                return new(null, last + options.Cooldown - now);
+            }
+
+            epoch = entry?.Epoch ?? 0;
+        }
+
+        if (!await _slots.WaitAsync(TimeSpan.Zero, cancellationToken))
+        {
+            throw new ModelBusyException(BusyRetry);
+        }
+
+        try
+        {
+            var tips = await TryGenerateAsync(prompt, cancellationToken);
+            if (tips is not null)
+            {
+                lock (_gate)
+                {
+                    // Wurde inzwischen widerrufen, wird nichts mehr aufbewahrt.
+                    var current = _users.GetValueOrDefault(userId)?.Epoch ?? 0;
+                    _users[userId] = current == epoch
+                        ? new(current, fingerprint, tips, _time.GetUtcNow())
+                        : new(current, null, null, _time.GetUtcNow());
+                }
+            }
+
+            return new(tips, null);
+        }
+        finally
+        {
+            _slots.Release();
+        }
+    }
+
+    /// <summary>Verwirft gespeicherte Tipps (Widerruf, Profil gelöscht). Die Wartezeit bleibt, damit sie sich nicht umgehen lässt.</summary>
+    public void Forget(string userId)
+    {
+        lock (_gate)
+        {
+            var entry = _users.GetValueOrDefault(userId);
+            _users[userId] = new((entry?.Epoch ?? 0) + 1, null, null, entry?.GeneratedAt);
+        }
+    }
+
+    private void Prune(DateTimeOffset now)
+    {
+        var keep = options.Cooldown > CacheLifetime ? options.Cooldown : CacheLifetime;
+        foreach (var key in _users.Where(u => u.Value.GeneratedAt is { } at && now - at > keep).Select(u => u.Key).ToList())
+        {
+            _users.Remove(key);
+        }
+    }
+
     private const int Attempts = 2;
 
     public bool Enabled => options.UseModel;
 
     /// <summary><c>null</c>, wenn das Modell nicht erreichbar ist oder keine brauchbare Antwort liefert.</summary>
-    public async Task<IReadOnlyList<InsightTipDto>?> TryGenerateAsync(InsightPrompt prompt, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<InsightTipDto>?> TryGenerateAsync(InsightPrompt prompt, CancellationToken cancellationToken)
     {
         for (var attempt = 1; attempt <= Attempts; attempt++)
         {
