@@ -31,5 +31,9 @@ public sealed record ProblemResponse(Dictionary<string, string[]>? Errors, strin
 [JsonSerializable(typeof(TokenResponse))]
 [JsonSerializable(typeof(TwoFactorRequest))]
 [JsonSerializable(typeof(TwoFactorResponse))]
+[JsonSerializable(typeof(InsightRequest))]
+[JsonSerializable(typeof(InsightDto))]
+[JsonSerializable(typeof(InsightConsentDto))]
+[JsonSerializable(typeof(InsightConsentRequest))]
 [JsonSerializable(typeof(ProblemResponse))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext;

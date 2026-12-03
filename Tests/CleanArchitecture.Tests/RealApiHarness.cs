@@ -10,7 +10,7 @@ public static class RealApiHarness
     // Zur Laufzeit erzeugt (erfüllt die Identity-Passwortregeln), kein festes Passwort im Quelltext.
     private static readonly string Password = $"Pw{Guid.NewGuid():N}!aA1";
 
-    public static async Task<ApiFactory> StartAsync(PostgresFixture postgres)
+    public static async Task<ApiFactory> StartAsync(PostgresFixture postgres, IReadOnlyDictionary<string, string>? settings = null)
     {
         var connectionString = await postgres.CreateDatabaseAsync();
         await using (var context = PostgresFixture.CreateContext(connectionString))
@@ -18,7 +18,7 @@ public static class RealApiHarness
             await context.Database.MigrateAsync();
         }
 
-        return new ApiFactory(connectionString);
+        return new ApiFactory(connectionString, settings);
     }
 
     /// <summary>Registriert den Nutzer und liefert einen HTTP-Client mit dessen Bearer-Token.</summary>

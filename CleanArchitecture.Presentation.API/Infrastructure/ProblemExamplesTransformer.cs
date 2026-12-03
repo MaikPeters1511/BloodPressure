@@ -6,7 +6,7 @@ namespace CleanArchitecture.Presentation.API.Infrastructure;
 
 /// <summary>
 /// Ergänzt in der OpenAPI-Beschreibung Beispiele für Fehlerantworten (RFC 9457, application/problem+json),
-/// damit Clients das Format kennen: 400 (Validierung), 401, 404, 412 und 429.
+/// damit Clients das Format kennen: 400 (Validierung), 401, 403, 404, 412 und 429.
 /// </summary>
 public static class ProblemExamplesTransformer
 {
@@ -36,6 +36,11 @@ public static class ProblemExamplesTransformer
         if (!path.StartsWith("api/auth", StringComparison.OrdinalIgnoreCase))
         {
             Add(operation, "401", "Nicht angemeldet", new JsonObject { ["title"] = "Unauthorized", ["status"] = 401 });
+        }
+
+        if (method == "POST" && path.Equals("api/v1/insights", StringComparison.OrdinalIgnoreCase))
+        {
+            Add(operation, "403", "Einwilligung fehlt", new JsonObject { ["title"] = "Einwilligung fehlt", ["status"] = 403 });
         }
 
         if (path.Contains('{'))

@@ -38,6 +38,10 @@ public sealed class FakeBloodPressureRepository : IBloodPressureRepository
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<BloodPressure>> GetBetweenAsync(string userId, DateTime from, DateTime to, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<BloodPressure>>(
+            _items.Where(i => i.UserId == userId && i.DateTime >= from && i.DateTime <= to).OrderBy(i => i.DateTime).ToList());
+
     public Task<BloodPressure?> GetByIdAsync(int id, string userId, CancellationToken cancellationToken = default)
         => Task.FromResult(_items.FirstOrDefault(i => i.Id == id && i.UserId == userId));
 
