@@ -83,7 +83,7 @@ Bei `Insights__UseModel=true` SHALL das System das Modell eine strukturierte Ant
 - **THEN** wird (nach höchstens einem erneuten Versuch) die regelbasierte Antwort geliefert
 
 #### Requirement: Regelbasierte Grundlage und Arzthinweis
-Das System SHALL aus Kategorie, Trend und Messgewohnheiten ohne Modell die Beobachtungen, eine Liste von Tipps aus dem Katalog und den **Arzthinweis** bestimmen. Der Arzthinweis SHALL erscheinen, wenn im Zeitraum eine Messung im stark erhöhten Bereich lag oder der Durchschnitt in der Kategorie Bluthochdruck liegt, und SHALL **nicht** vom Modell abhängen.
+Das System SHALL aus Kategorie, Trend und Messgewohnheiten ohne Modell die Beobachtungen, eine Liste von Tipps aus dem Katalog und den **Arzthinweis** bestimmen. Der Arzthinweis SHALL erscheinen, wenn im Zeitraum eine Messung im stark erhöhten Bereich lag oder der Durchschnitt bei ≥ 135/85 mmHg liegt (Grenze für Heimmessungen, siehe [Regelwerk](../tipp-regelwerk.openspec.md)), und SHALL **nicht** vom Modell abhängen.
 
 ##### Scenario: Auffällige Werte
 - **GIVEN** eine Messung ≥ 180/110 im Zeitraum

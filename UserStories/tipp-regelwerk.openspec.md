@@ -14,7 +14,7 @@ Geprüft am 2026-12-03 durch einen Recherche-Agenten. **ESC** = ESC 2024, Eur He
 | Inhalt | Befund | Fundstelle | Folge |
 |---|---|---|---|
 | Praxis-Kategorien < 120/70, 120–139/70–89, ≥ 140/90 | belegt | ESC 6.1, ADR 0005 | – |
-| **Heimwerte:** Bluthochdruck ab Mittel ≥ 135/85; erhöht 120–134 oder 70–84 (Tabelle 5: „bis < 135/85“) | belegt; die App nutzt Praxisgrenzen | ESC 5.2.3, Tabelle 5 | offene Frage 5 |
+| **Heimwerte:** Bluthochdruck ab Mittel ≥ 135/85; erhöht 120–134 oder 70–84 (Tabelle 5: „bis < 135/85“) | belegt; die App-Kategorien nutzen Praxisgrenzen | ESC 5.2.3, Tabelle 5 | D2; offene Frage 5 |
 | Messtechnik: 5 Minuten Ruhe, Rücken angelehnt, Beine nicht übereinander, Arm abgestützt, 30 Minuten vorher kein Sport, Koffein, Tabak (für zu Hause per Verweis auf die Praxisregeln) | belegt | ESC 5.2.2, 5.2.3 | M1 |
 | Zwei Messungen im Abstand von 1–2 Minuten, morgens und abends, 3 bis 7 Tage; morgens vor Frühstück und Medikamenten, nicht direkt nach dem Aufwachen | belegt | ESC 5.2.3, Abbildung 4 | M2–M4 |
 | „Nicht sprechen“, „Arm auf Herzhöhe“ | in den gelesenen Abschnitten nicht gefunden | – | nicht in M1 |
@@ -45,7 +45,7 @@ Das System SHALL aus denselben Kennzahlen immer dieselben Beobachtungen, Tipps u
 - **THEN** sind Inhalt und Reihenfolge gleich
 
 #### Requirement: Arzthinweis in zwei Stufen
-Das System SHALL bei mindestens einer Messung ≥ 180 systolisch oder ≥ 110 diastolisch den Hinweis D1 zeigen, sonst bei einem Mittel ≥ 140 systolisch oder ≥ 90 diastolisch den Hinweis D2, sonst keinen.
+Das System SHALL bei mindestens einer Messung ≥ 180 systolisch oder ≥ 110 diastolisch den Hinweis D1 zeigen, sonst bei einem Mittel ≥ 135 systolisch oder ≥ 85 diastolisch (Grenze für Heimmessungen, ESC 2024 Abschnitt 5.2.3; Entscheidung des Users am 2026-12-03) den Hinweis D2, sonst keinen. Die Kategorien der App (Praxisgrenzen, ADR 0005) bleiben unverändert.
 
 ##### Scenario: Einzelner stark erhöhter Wert
 - **GIVEN** ein Mittel im nicht erhöhten Bereich und eine Messung 182/95
@@ -56,6 +56,16 @@ Das System SHALL bei mindestens einer Messung ≥ 180 systolisch oder ≥ 110 di
 - **GIVEN** keine Messung ≥ 180/110 und ein Mittel von 142/85
 - **WHEN** Tipps erzeugt werden
 - **THEN** erscheint D2
+
+##### Scenario: Heimwert-Grenze
+- **GIVEN** keine Messung ≥ 180/110 und ein Mittel von 137/82
+- **WHEN** Tipps erzeugt werden
+- **THEN** erscheint D2, obwohl die Kategorie der App „erhöht“ ist
+
+##### Scenario: Unter der Heimwert-Grenze
+- **GIVEN** keine Messung ≥ 180/110 und ein Mittel von 134/84
+- **WHEN** Tipps erzeugt werden
+- **THEN** erscheint kein Arzthinweis
 
 ##### Scenario: D1 auch bei wenigen Daten
 - **GIVEN** nur eine Messung mit 185/100
@@ -106,7 +116,7 @@ B1 bis B6 erscheinen nur ab 5 Messungen. Bei D1 wird B1 nicht gezeigt, damit kei
 | ID | Deutsch | English |
 |---|---|---|
 | D1 | Mindestens eine Messung war stark erhöht (ab 180/110 mmHg). Miss nach 5 Minuten Ruhe erneut und sprich zeitnah mit deiner Ärztin oder deinem Arzt. Bei Brustschmerzen, Atemnot, starken Kopfschmerzen, Sehstörungen, Lähmungen oder Sprachstörungen ruf sofort den Notruf 112. | At least one reading was severely raised (180/110 mmHg or higher). Rest for 5 minutes, measure again and contact your doctor soon. If you have chest pain, shortness of breath, a severe headache, vision problems, paralysis or trouble speaking, call the emergency number (112) immediately. |
-| D2 | Dein Durchschnitt liegt im Bluthochdruck-Bereich. Bitte besprich deine Werte mit deiner Ärztin oder deinem Arzt. | Your average is in the hypertension range. Please discuss your readings with your doctor. |
+| D2 | Dein Durchschnitt liegt bei {sys}/{dia} mmHg. Für Messungen zu Hause gilt ein Mittel ab 135/85 mmHg als Bluthochdruck. Bitte besprich deine Werte mit deiner Ärztin oder deinem Arzt. | Your average is {sys}/{dia} mmHg. For home readings, an average of 135/85 mmHg or higher counts as high blood pressure. Please discuss your readings with your doctor. |
 
 **Haftungshinweis (immer):** Diese Hinweise sind allgemeine Informationen und keine Diagnose oder Behandlung. Ändere keine Medikamente ohne ärztlichen Rat. In der Schwangerschaft und bei Erkrankungen von Herz oder Nieren gelten andere Regeln. / This is general information, not a diagnosis or treatment. Do not change any medication without medical advice. Different rules apply during pregnancy and with heart or kidney disease.
 
@@ -133,7 +143,7 @@ Bewusst **nicht** im Katalog (ADR 0008): Trinkmengen, Kalium oder Salzersatz, Fa
 2. Sollen niedrige Werte (z. B. unter 90/60) einen eigenen Hinweis bekommen? Eine feste Grenze wurde nicht gefunden; Vorschlag: vorerst nein.
 3. Gelten die Tipps für Minderjährige? Vorschlag: unter 18 nur Mess-Tipps und Arzthinweis.
 4. Passen die eigenen Schwellen (Trend 5, Streuung 12, 80 %, 12 Messungen, 5 als Minimum)?
-5. Die App ordnet Heimmessungen mit den Praxisgrenzen ein (ADR 0005). ESC nennt für Heimwerte Bluthochdruck ab einem Mittel von 135/85. **Vorschlag:** D2 schon ab 135/85 zeigen, mit dem Text „Für Messungen zu Hause gilt das als zu hoch“; die Kategorien der App bleiben, bis ein eigenes ADR sie ändert.
+5. ~~Grenze für D2 bei Heimmessungen~~ Entschieden (2026-12-03): D2 ab einem Mittel ≥ 135/85. Offen bleibt, ob die Kategorien der App für Heimwerte angepasst werden (eigenes ADR).
 
 ## 9. Tasks
 - [x] R1 (po) Entwurf Regelwerk und Katalog (DE/EN)
