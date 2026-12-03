@@ -28,12 +28,14 @@ public static class BloodPressureHandler
     }
 
     // npgsql erlaubt für timestamptz nur UTC; ohne Zeitzonenangabe wird UTC angenommen (Vertrag: alle Zeiten UTC).
-    internal static DateTime? ToUtc(DateTime? value) => value switch
+    internal static DateTime? ToUtc(DateTime? value) => value is { } time ? ToUtc(time) : null;
+
+    // "Local" entsteht beim Lesen einer Angabe mit Versatz (z. B. +02:00) und wird in den UTC-Zeitpunkt umgerechnet.
+    internal static DateTime ToUtc(DateTime value) => value.Kind switch
     {
-        null => null,
-        { Kind: DateTimeKind.Utc } => value,
-        { Kind: DateTimeKind.Local } => value.Value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
 
     public static async Task<BloodPressureDto?> Handle(
@@ -51,7 +53,7 @@ public static class BloodPressureHandler
             UserId = command.UserId,
             Systolisch = command.Systolisch,
             Diastolisch = command.Diastolisch,
-            DateTime = command.DateTime,
+            DateTime = ToUtc(command.DateTime),
             Pulse = command.Pulse,
             Oxygen = command.Oxygen
         };
@@ -74,7 +76,7 @@ public static class BloodPressureHandler
         EnsureVersion(entity, command.ExpectedVersion);
         entity.Systolisch = command.Systolisch;
         entity.Diastolisch = command.Diastolisch;
-        entity.DateTime = command.DateTime;
+        entity.DateTime = ToUtc(command.DateTime);
         entity.Pulse = command.Pulse;
         entity.Oxygen = command.Oxygen;
         await repository.UpdateAsync(entity, ct);

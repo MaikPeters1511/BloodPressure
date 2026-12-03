@@ -30,7 +30,7 @@ public sealed class BloodPressureRequestValidator : AbstractValidator<BloodPress
             .WithMessage($"Sauerstoffsättigung muss zwischen {BloodPressureLimits.OxygenMin} und {BloodPressureLimits.OxygenMax} liegen.");
 
         RuleFor(r => r.DateTime)
-            .Must(value => value <= timeProvider.GetUtcNow().UtcDateTime + BloodPressureLimits.FutureTolerance)
+            .Must(value => BloodPressureHandler.ToUtc(value) <= timeProvider.GetUtcNow().UtcDateTime + BloodPressureLimits.FutureTolerance)
             .WithMessage("Der Messzeitpunkt darf nicht in der Zukunft liegen.");
     }
 }
