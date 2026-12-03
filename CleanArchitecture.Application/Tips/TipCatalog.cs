@@ -91,6 +91,10 @@ public static class TipCatalog
         };
     }
 
+    public static string ModelUnavailable(string language) => Pick(language,
+        "Die KI-Auswertung ist gerade nicht verfügbar. Die Tipps stammen aus festen Regeln.",
+        "The AI evaluation is not available right now. These tips come from fixed rules.");
+
     public static string Disclaimer(string language) => Pick(language,
         "Diese Hinweise sind allgemeine Informationen und keine Diagnose oder Behandlung. Ändere keine Medikamente ohne ärztlichen Rat. In der Schwangerschaft und bei Erkrankungen von Herz oder Nieren gelten andere Regeln.",
         "This is general information, not a diagnosis or treatment. Do not change any medication without medical advice. Different rules apply during pregnancy and with heart or kidney disease.");

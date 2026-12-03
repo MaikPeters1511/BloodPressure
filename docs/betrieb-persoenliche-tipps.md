@@ -3,7 +3,9 @@
 Bezug: Epic 11, [ADR 0008](adr/0008-lokales-llm-lm-studio.md), [Regelwerk](../UserStories/tipp-regelwerk.openspec.md).
 
 ## Stand
-- Die Tipps kommen **ausschließlich aus dem Regelwerk**. Die API ruft noch **kein Sprachmodell** auf (T11.5 ist nicht umgesetzt).
+- Die Tipps kommen **aus dem Regelwerk**. Prompt, Antwortprüfung und Rückfall für ein Modell sind vorbereitet, aber **es ist noch kein Sprachmodell angebunden** (der Client zu LM Studio fehlt).
+- `Insights__UseModel` (Standard `false`): Eingeschaltet liefert die API derzeit die Regel-Tipps mit dem Hinweis, dass die KI-Auswertung nicht verfügbar ist.
+- Das Modell wird auch später nicht gefragt, wenn eine Messung stark erhöht ist oder zu wenige Messungen vorliegen.
 - Die Funktion ist **standardmäßig aus** (`Insights__Enabled=false`, alle Aufrufe unter `/api/v1/insights` liefern 404).
 - Die Inhalte sind **fachlich nicht freigegeben**. Nicht für echte Nutzer einschalten, bevor die Freigabe im Regelwerk dokumentiert ist.
 
@@ -34,7 +36,7 @@ lms server start
 Apple M5 Pro, 24 GB RAM: `llama-3.2-3b-instruct` (Q4_K_M, 2,02 GB) lädt in etwa 6 s, eine Antwort dauert etwa 3 s, zwei gleichzeitige Anfragen je 4 bis 4,6 s. Andere Hardware wurde nicht gemessen.
 
 ## Serverbetrieb
-Für einen Server ist LM Studio nicht gedacht. Infrage kommt ein anderer Dienst mit OpenAI-kompatibler Schnittstelle (zum Beispiel der Server von llama.cpp oder vLLM) hinter derselben Konfiguration. **Beides wurde nicht erprobt.** Liegt der Dienst nicht auf demselben Rechner, verlassen Daten den Rechner; dafür ist laut Epic 11 eine ausdrückliche Freigabe vorgesehen (`Llm__AllowRemote`, noch nicht umgesetzt).
+Für einen Server ist LM Studio nicht gedacht. Infrage kommt ein anderer Dienst mit OpenAI-kompatibler Schnittstelle (zum Beispiel der Server von llama.cpp oder vLLM) hinter derselben Konfiguration. **Beides wurde nicht erprobt.** Liegt der Dienst nicht auf demselben Rechner, verlassen Daten den Rechner; dafür braucht es in Produktion `Llm__AllowRemote=true`, sonst startet die API nicht.
 
 ## Datenschutz
 - Ergebnisse leben nur im Speicher der geöffneten Seite.

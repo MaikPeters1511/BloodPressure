@@ -24,5 +24,12 @@ Bereits vorhandene Einträge in alten Logs werden durch E11-01 nicht entfernt; w
 | Zeitzone vom Client: Pfade ins Dateisystem werden abgelehnt | Tests `TimeZoneInputTests` (auch Erinnerungen) |
 | Keine neuen Geheimnisse in der Konfiguration | `appsettings.json` des AppHost enthält nur Adresse und Modellname |
 
-## Noch nicht prüfbar (erst mit dem Modell, T11.5)
-Prompt-Injection, Inhalt der Prompts, Freigabe entfernter Adressen (`Llm__AllowRemote`), Wartezeit, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe.
+## Nachtrag: Modellschicht ohne Client
+| Punkt | Beleg |
+|---|---|
+| Prompt enthält nur Kennzahlen, keine Kennung, E-Mail, Zeitstempel oder Nutzertext | Test `Prompt_ContainsOnlyAggregates` |
+| Antworten werden geprüft; im Zweifel gelten die Regeln | `ModelAnswerValidatorTests` (Wortfilter, kein vollständiger Schutz) |
+| Entfernte Adresse stoppt den Start in Produktion ohne `Llm__AllowRemote` | `LlmEndpointPolicyTests` |
+
+## Noch nicht prüfbar
+Der Client zum Modell (T11.5), Circuit Breaker, Wartezeit, Zwischenspeicher und Begrenzung gleichzeitiger Aufrufe. **Vor `Insights__UseModel=true` in Produktion nötig.**
