@@ -183,11 +183,12 @@ _Entfällt._
 - [ ] T11.5 (ai) `IInsightGenerator` mit `IChatClient` (`Microsoft.Extensions.AI.OpenAI`, Adresse aus `Llm__Endpoint`): strukturierte Ausgabe, niedrige Temperatur, Polly (Timeout, ein Retry, Circuit Breaker), kein Logging von Prompt oder Antwort
 - [ ] T11.6 (backend) Use Case `GenerateInsights` (Wolverine), Endpunkte `insights` und `insights/consent`, Migration `InsightsConsentAt`, Wartezeit je Nutzer, Zwischenspeicher, Begrenzung gleichzeitiger Aufrufe (429), OpenAPI mit Beispielen; Contracts, Refit-Methoden und **JSON-Kontext** (neue Typen eintragen)
   - Teil erledigt: `POST /api/v1/insights`, Einwilligung (Migration `AddInsightsConsent`), Contracts; nur Regelwerk, standardmäßig aus (`Insights__Enabled`), Zeitzone über `timeZoneId`. Offen (kommt mit dem Modell, T11.5): Wartezeit je Nutzer, Zwischenspeicher, Begrenzung gleichzeitiger Aufrufe
-- [ ] T11.7 (frontend/ux) Blazor `Insights.razor` und Profilabschnitt, MAUI `InsightsPage` und Schalter; i18n DE/EN, `aria-live`, Abbrechen, Haftungs- und Arzthinweis; A11y-Skript um die Seite erweitern
-  - Teil erledigt: Blazor (`/insights`, Einwilligung im Profil, Navigationspunkt nur bei eingeschalteter Funktion, A11y-Lauf mit `Insights__Enabled=true`). Offen: MAUI
+- [x] T11.7 (frontend/ux) Blazor `Insights.razor` und Profilabschnitt, MAUI `InsightsPage` und Schalter; i18n DE/EN, `aria-live`, Abbrechen, Haftungs- und Arzthinweis; A11y-Skript um die Seite erweitern
+  - Erledigt: Blazor (#110) und MAUI (#112); Navigation bzw. Profilabschnitt nur bei eingeschalteter Funktion. Die MAUI-Ansichten sind nur per Tests und Build geprüft, **noch nicht auf einem Simulator oder Gerät angesehen**
 - [ ] T11.8 (qa) CI-Tests mit Fake-Modell (alle Scenarios), optionaler Test gegen echtes LM Studio (`Manual`), fester Satz synthetischer Profile als Qualitätsprüfung, Messung der Antwortzeit auf der Zielhardware
 - [ ] T11.9 (sec) Review: Prompt-Injection (nur Zahlen im Prompt), keine Personendaten in Logs und Prompts, Einwilligung und Widerruf, Rate-Limit, Freigabe für Remote-Adressen, Konfiguration ohne Geheimnisse; OWASP-Bericht ergänzen
 - [ ] T11.10 (doc) README, ADR 0008, Betriebshinweise (LM Studio ist eine Desktop-Anwendung; Hardware, Modellwechsel, Alternativen für den Serverbetrieb)
+  - README, ADR 0008 und [Betriebshinweise](../../docs/betrieb-persoenliche-tipps.md) für den Stand ohne Modell liegen vor; mit dem Modell nachziehen
 
 ## 9. Acceptance Criteria (DoD)
 - [ ] Alle Scenarios als Tests grün (mit Fake-Modell in der CI).
