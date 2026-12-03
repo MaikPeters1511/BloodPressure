@@ -60,10 +60,11 @@ if (builder.Configuration.GetValue("Reminders:WorkerEnabled", true))
 // Produktion eine ausdrückliche Freigabe.
 LlmEndpointPolicy.Validate(
     builder.Configuration["Llm:Endpoint"], builder.Configuration.GetValue("Llm:AllowRemote", false), builder.Environment.IsProduction());
+var modelTimeout = TimeSpan.FromSeconds(Math.Clamp(builder.Configuration.GetValue("Insights:TimeoutSeconds", 60), 1, 300));
+// Der äußere Rahmen liegt etwas über dem Zeitlimit des Clients, damit dessen Circuit Breaker die Überschreitung sieht.
 builder.Services.AddSingleton(new InsightModelOptions(
-    builder.Configuration.GetValue("Insights:UseModel", false),
-    TimeSpan.FromSeconds(Math.Clamp(builder.Configuration.GetValue("Insights:TimeoutSeconds", 60), 1, 300))));
-builder.Services.AddSingleton<IInsightGenerator, UnavailableInsightGenerator>();
+    builder.Configuration.GetValue("Insights:UseModel", false), modelTimeout + TimeSpan.FromSeconds(5)));
+builder.AddInsightGenerator(modelTimeout);
 builder.Services.AddSingleton<ModelTips>();
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidateRequestFilter>());
