@@ -8,7 +8,11 @@ namespace CleanArchitecture.Tests;
 /// <summary>Ein PostgreSQL-Container pro Testlauf; jeder Test bekommt eine eigene, frisch migrierte Datenbank.</summary>
 public sealed class PostgresFixture : IAsyncInitializer, IAsyncDisposable
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17").Build();
+    // Jede Testdatenbank hat ihren eigenen Verbindungspool, der Verbindungen offen hält; mit dem Standard von 100 gehen
+    // sie bei vielen Integrationstests aus ("too many clients already").
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17")
+        .WithCommand("-c", "max_connections=500")
+        .Build();
 
     public async Task InitializeAsync() => await _container.StartAsync();
 
