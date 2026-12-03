@@ -11,7 +11,7 @@ public sealed record SetInsightConsent(string UserId, bool Granted);
 public sealed record GenerateInsights(string UserId, InsightRequest Request);
 
 /// <summary>
-/// Persönliche Tipps aus dem Regelwerk (ADR 0008, ohne Sprachmodell). Nur mit Einwilligung; nichts davon wird gespeichert
+/// Persönliche Tipps aus dem Regelwerk (ADR 0008); ein Sprachmodell nur, wenn ausdrücklich eingeschaltet. Nur mit Einwilligung; nichts davon wird gespeichert
 /// oder protokolliert.
 /// </summary>
 public static class InsightsHandler
@@ -39,8 +39,8 @@ public static class InsightsHandler
 
     /// <summary><c>null</c>, wenn die Einwilligung fehlt.</summary>
     public static async Task<InsightDto?> Handle(
-        GenerateInsights query, IUserProfileRepository profiles, IBloodPressureRepository measurements, TimeProvider time,
-        CancellationToken ct)
+        GenerateInsights query, IUserProfileRepository profiles, IBloodPressureRepository measurements, ModelTips model,
+        TimeProvider time, CancellationToken ct)
     {
         var profile = await profiles.GetAsync(query.UserId, ct);
         if (profile?.InsightsConsentAt is null)
@@ -60,15 +60,34 @@ public static class InsightsHandler
         TipReading ToReading(BloodPressure m) => new(
             m.Systolisch, m.Diastolisch, TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(m.DateTime, DateTimeKind.Utc), zone));
 
+        var current = all.Where(m => m.DateTime >= from).ToList();
+        var bmi = ProfileCalculator.Bmi(profile.HeightCm, profile.WeightKg);
         var evaluation = TipRules.Evaluate(new TipInput(
-            all.Where(m => m.DateTime >= from).Select(ToReading).ToList(),
+            current.Select(ToReading).ToList(),
             all.Where(m => m.DateTime < from).Select(ToReading).ToList(),
-            ProfileCalculator.Bmi(profile.HeightCm, profile.WeightKg)));
+            bmi));
+
+        var source = "rules";
+        var observations = evaluation.Observations.Select(o => TipCatalog.Observation(o, evaluation, language)).ToList();
+        IReadOnlyList<InsightTipDto> tips = evaluation.Tips.Select(id => ToDto(id, language)).ToList();
+
+        // Das Modell formuliert höchstens Tipps. Bei zu wenigen Messungen oder stark erhöhten Werten wird es nicht gefragt.
+        if (model.Enabled && current.Count >= TipRules.MinReadings && evaluation.DoctorHint != DoctorHint.SevereReading)
+        {
+            var prompt = InsightPromptBuilder.Build(
+                evaluation, current, (int)Math.Round((to - from).TotalDays), profile.AgeAt(now), bmi, language);
+            if (await model.TryGenerateAsync(prompt, ct) is { } generated)
+            {
+                (source, tips) = ("model", generated);
+            }
+            else
+            {
+                observations.Add(TipCatalog.ModelUnavailable(language));
+            }
+        }
 
         return new InsightDto(
-            now, from, to, "rules",
-            evaluation.Observations.Select(o => TipCatalog.Observation(o, evaluation, language)).ToList(),
-            evaluation.Tips.Select(id => ToDto(id, language)).ToList(),
+            now, from, to, source, observations, tips,
             TipCatalog.Hint(evaluation.DoctorHint, evaluation, language),
             TipCatalog.Disclaimer(language));
     }

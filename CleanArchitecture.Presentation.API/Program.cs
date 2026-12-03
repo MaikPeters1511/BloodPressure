@@ -1,3 +1,5 @@
+using CleanArchitecture.Application.Tips;
+using CleanArchitecture.Infrastructure.Insights;
 using CleanArchitecture.Application;
 using CleanArchitecture.Application.BloodPressures;
 using CleanArchitecture.Infrastructure;
@@ -53,6 +55,16 @@ if (builder.Configuration.GetValue("Reminders:WorkerEnabled", true))
 {
     builder.Services.AddHostedService<ReminderWorker>();
 }
+
+// Persönliche Tipps (Epic 11): Das Modell ist standardmäßig aus; eine Adresse außerhalb dieses Rechners braucht in
+// Produktion eine ausdrückliche Freigabe.
+LlmEndpointPolicy.Validate(
+    builder.Configuration["Llm:Endpoint"], builder.Configuration.GetValue("Llm:AllowRemote", false), builder.Environment.IsProduction());
+builder.Services.AddSingleton(new InsightModelOptions(
+    builder.Configuration.GetValue("Insights:UseModel", false),
+    TimeSpan.FromSeconds(Math.Clamp(builder.Configuration.GetValue("Insights:TimeoutSeconds", 60), 1, 300))));
+builder.Services.AddSingleton<IInsightGenerator, UnavailableInsightGenerator>();
+builder.Services.AddSingleton<ModelTips>();
 
 builder.Services.AddControllers(options => options.Filters.Add<ValidateRequestFilter>());
 builder.Services.AddOpenApi(options =>
