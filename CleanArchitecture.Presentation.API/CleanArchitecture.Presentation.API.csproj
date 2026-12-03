@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>8c8206a9-5f07-4f0a-83de-01be810cd59e</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <!-- NU1608: auseinanderlaufende Roslyn-Pakete brechen "dotnet ef" erst zur Laufzeit, deshalb schon beim Restore abbrechen. -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU1608</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +20,13 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
     <PackageReference Include="WolverineFx" Version="6.67.0" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.67.0" />
+  </ItemGroup>
+
+  <!-- Roslyn auf einem Stand halten: EF Core Design verlangt 5.9.0, JasperFx.RuntimeCompiler (WolverineFx.RuntimeCompilation)
+       bringt sonst VisualBasic- und Scripting-Pakete in 5.0.0 mit. Die Versionen gemeinsam anheben. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis" Version="5.9.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Scripting" Version="5.9.0" />
   </ItemGroup>
 
   <ItemGroup>
