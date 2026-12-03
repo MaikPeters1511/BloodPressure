@@ -95,6 +95,8 @@ jobs:
       Cors__AllowedOrigins__0: http://localhost:5296
       ASPNETCORE_ENVIRONMENT: Development
       Insights__Enabled: "true"
+      # Der Prüflauf lädt jede Seite in vielen Varianten mit demselben Nutzer und läuft sonst ins Limit von 100 je Minute (429).
+      RateLimiting__PermitLimitPerMinute: "2000"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
