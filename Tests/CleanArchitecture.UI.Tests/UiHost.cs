@@ -19,6 +19,7 @@ public sealed class UiHost : IDisposable
     public FakeReminderApi Reminders { get; } = new();
     public FakeNotificationApi Notifications { get; } = new();
     public FakeBrowser Browser { get; } = new();
+    public FakeInsightApi Insights { get; } = new();
     public FakeProfileApi Profile { get; } = new();
     public FakeTwoFactorBackend TwoFactor { get; } = new();
     public FakeTheme Theme { get; } = new();
@@ -43,6 +44,8 @@ public sealed class UiHost : IDisposable
         Context.Services.AddSingleton<IThemeService>(Theme);
         Context.Services.AddSingleton<ILanguageService>(Language);
         Context.Services.AddSingleton<NotificationCounter>();
+        Context.Services.AddSingleton<IInsightApi>(Insights);
+        Context.Services.AddSingleton<InsightsFeature>();
         Context.JSInterop.Mode = JSRuntimeMode.Loose;
         Context.Services.AddSingleton<TimeProvider>(Time);
         Context.Services.AddSingleton(Session);

@@ -495,7 +495,7 @@ public class GeometryAndResourcesTests
     {
         var keys = Keys("SharedResource.resx");
         var root = FindRoot();
-        var used = new[] { "Pages/Statistics.razor", "Pages/Export.razor", "Pages/Reminders.razor", "Pages/Notifications.razor", "Layout/NavMenu.razor", "Components/CategoryBadge.razor" }
+        var used = new[] { "Pages/Statistics.razor", "Pages/Export.razor", "Pages/Reminders.razor", "Pages/Notifications.razor", "Layout/NavMenu.razor", "Components/CategoryBadge.razor", "Pages/Insights.razor", "Components/InsightsConsentSection.razor" }
             .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(root, "CleanArchitecture.Presentation.UI", f)), "L\\[\"(\\w+)\"")
                 .Select(m => m.Groups[1].Value))
             .Distinct();

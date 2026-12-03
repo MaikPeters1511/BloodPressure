@@ -28,6 +28,7 @@ builder.Services.AddScoped<ILanguageService, LanguageService>();
 // Eigener Lokalisierer (folgt dem Sprachdienst); der geschlossene Typ hat Vorrang vor der Standardregistrierung von AddLocalization.
 builder.Services.AddScoped<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>, LanguageLocalizer>();
 builder.Services.AddSingleton<NotificationCounter>();
+builder.Services.AddSingleton<InsightsFeature>();
 builder.Services.AddSingleton<IAccessTokenProvider>(sp => sp.GetRequiredService<AuthSession>());
 
 // Die API-Adresse kommt aus wwwroot/appsettings.json (Api:BaseUrl), nie aus dem Code.

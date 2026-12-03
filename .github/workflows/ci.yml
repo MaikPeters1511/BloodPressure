@@ -94,6 +94,7 @@ jobs:
       ConnectionStrings__bloodpressuredb: Host=localhost;Port=5432;Database=bloodpressure;Username=postgres
       Cors__AllowedOrigins__0: http://localhost:5296
       ASPNETCORE_ENVIRONMENT: Development
+      Insights__Enabled: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 

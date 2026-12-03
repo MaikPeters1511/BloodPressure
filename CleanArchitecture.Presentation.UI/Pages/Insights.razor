@@ -1,0 +1,196 @@
+@page "/insights"
+@using System.Net
+@using CleanArchitecture.Contracts
+@using CleanArchitecture.Presentation.UI.Services
+@using Microsoft.Extensions.Localization
+@using Refit
+@inject IInsightApi Api
+@inject ILanguageService Language
+@inject AuthSession Session
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+@inject IStringLocalizer<SharedResource> L
+@inject ILogger<Insights> Logger
+@implements IDisposable
+
+<PageTitle>@L["Insights_Title"]</PageTitle>
+
+<h1>@L["Insights_Title"]</h1>
+<p class="fg-3">@L["Insights_Intro"]</p>
+
+<section aria-busy="@(_loading || _cancellation is not null ? "true" : "false")">
+    @if (_message is not null)
+    {
+        <div role="alert" class="alert theme-warning">@_message</div>
+    }
+
+    @if (_off)
+    {
+        <p id="insights-off">@L["Insights_Off"]</p>
+    }
+    else if (_needsConsent)
+    {
+        <p id="insights-consent-missing">@L["Insights_NeedConsent"] <a href="profile">@L["Insights_ToProfile"]</a></p>
+    }
+    else if (!_loading)
+    {
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button id="insights-generate" type="button" class="btn btn-solid theme-primary" disabled="@(_cancellation is not null)" @onclick="GenerateAsync">@L["Insights_Generate"]</button>
+            @if (_cancellation is not null)
+            {
+                <button id="insights-cancel" type="button" class="btn btn-outline theme-secondary" @onclick="Cancel">@L["Insights_Cancel"]</button>
+            }
+        </div>
+    }
+
+    <p role="status" id="insights-status">@_status</p>
+
+    @if (_result is not null)
+    {
+        <div id="insights-result">
+            <h2 class="fs-5" tabindex="-1" @ref="_heading">@L["Insights_Result"]</h2>
+            @if (_result.DoctorHint is not null)
+            {
+                <div role="alert" id="insights-doctor" class="alert theme-danger">
+                    <div>
+                        <strong class="d-block">@L["Insights_Doctor"]</strong>
+                        @_result.DoctorHint
+                    </div>
+                </div>
+            }
+
+            <ul id="insights-observations">
+                @foreach (var observation in _result.Observations)
+                {
+                    <li>@observation</li>
+                }
+            </ul>
+
+            @if (_result.Tips.Count > 0)
+            {
+                <h3 class="fs-6">@L["Insights_Tips"]</h3>
+                <ul id="insights-tips" class="list-unstyled">
+                    @foreach (var tip in _result.Tips)
+                    {
+                        <li class="card mb-2">
+                            <div class="card-body">
+                                <p class="mb-1"><strong>@tip.Title</strong> <span class="fg-3 small">@CategoryName(tip.Category)</span></p>
+                                <p class="mb-0">@tip.Text</p>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <p id="insights-source" class="fg-3 small">@L["Insights_SourceRules"]</p>
+            <p id="insights-disclaimer" class="fg-3">@_result.Disclaimer</p>
+        </div>
+    }
+</section>
+
+@code {
+    private bool _loading = true, _off, _needsConsent, _focusResult;
+    private InsightDto? _result;
+    private string? _message, _status;
+    private CancellationTokenSource? _cancellation;
+    private ElementReference _heading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo("login");
+            return;
+        }
+
+        try
+        {
+            _needsConsent = !(await Api.GetConsentAsync()).Granted;
+        }
+        catch (Exception ex)
+        {
+            await HandleAsync(ex, "Einwilligung konnte nicht geladen werden");
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusResult && _result is not null)
+        {
+            _focusResult = false;
+            await _heading.FocusAsync();
+        }
+    }
+
+    private async Task GenerateAsync()
+    {
+        if (_cancellation is not null)
+        {
+            return;
+        }
+
+        using var cancellation = new CancellationTokenSource();
+        _cancellation = cancellation;
+        _result = null;
+        _message = null;
+        _status = L["Insights_Working"].Value;
+        try
+        {
+            var result = await Api.GenerateAsync(new InsightRequest(Language: Language.Current, TimeZoneId: TimeZoneId()), cancellation.Token);
+            _result = result;
+            _status = L["Insights_Done"].Value;
+            _focusResult = true;
+        }
+        catch (Exception) when (cancellation.IsCancellationRequested)
+        {
+            _status = L["Insights_Cancelled"].Value;
+        }
+        catch (Exception ex)
+        {
+            _status = null;
+            await HandleAsync(ex, "Tipps konnten nicht erstellt werden");
+        }
+        finally
+        {
+            _cancellation = null;
+        }
+    }
+
+    private void Cancel() => _cancellation?.Cancel();
+
+    private async Task HandleAsync(Exception exception, string logMessage)
+    {
+        switch ((exception as ApiException)?.StatusCode)
+        {
+            case HttpStatusCode.Unauthorized:
+                await Session.SignOutToLoginAsync(Navigation);
+                break;
+            case HttpStatusCode.NotFound:
+                _off = true;
+                break;
+            case HttpStatusCode.Forbidden:
+                _needsConsent = true;
+                break;
+            default:
+                Logger.LogError(exception, "{Message}", logMessage);
+                _message = L["Error_Generic"].Value;
+                break;
+        }
+    }
+
+    // Der Server erwartet eine IANA-Kennung; liefert der Browser keine, gilt dessen Standard (Europe/Berlin).
+    private string? TimeZoneId()
+    {
+        var id = Time.LocalTimeZone.Id;
+        return id == "UTC" || id.Contains('/') ? id : null;
+    }
+
+    private string CategoryName(string category) => L[category == "measuring" ? "Insights_Measuring" : "Insights_Lifestyle"].Value;
+
+    // Beim Verlassen der Seite läuft keine Anfrage weiter.
+    public void Dispose() => _cancellation?.Cancel();
+}

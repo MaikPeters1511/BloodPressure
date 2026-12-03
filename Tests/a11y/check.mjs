@@ -15,7 +15,7 @@ import AxeBuilder from '@axe-core/playwright';
 const API = process.env.API_URL ?? 'http://localhost:5000';
 const UI = process.env.UI_URL ?? 'http://localhost:5296';
 const API_LOG = process.env.API_LOG ?? '../../api.log';
-const PAGES = ['measurements', 'statistics', 'export', 'reminders', 'notifications', 'profile'];
+const PAGES = ['measurements', 'statistics', 'export', 'insights', 'reminders', 'notifications', 'profile'];
 // Ohne Anmeldung erreichbare Seiten. Die Links aus den Mails werden mit Platzhaltern geöffnet (der Code wird erst beim
 // Absenden geprüft); /confirm-email ohne Parameter zeigt den Zustand „ungültiger Link“.
 const ANONYMOUS_PAGES = ['login', 'forgot-password', 'reset-password?email=a11y%40example.test&code=QTExeQ', 'confirm-email'];
@@ -70,6 +70,8 @@ async function seed() {
   }
   // Kritischer Wert -> erzeugt einen Hinweis (Warnung).
   await api('/api/v1/BloodPressure', { method: 'POST', body: JSON.stringify({ systolisch: 195, diastolisch: 120, dateTime: new Date().toISOString(), pulse: 90, oxygen: 96 }) }, accessToken);
+  // Persönliche Tipps: in der CI eingeschaltet (Insights__Enabled=true); ohne Einwilligung gäbe es nichts zu prüfen.
+  await api('/api/v1/insights/consent', { method: 'PUT', body: JSON.stringify({ granted: true }) }, accessToken);
   await api('/api/v1/reminders', { method: 'PUT', body: JSON.stringify({ timeZoneId: 'Europe/Berlin', times: ['08:00', '20:00'] }) }, accessToken);
 }
 
@@ -88,6 +90,11 @@ let failures = 0;
 // Prüft eine Seite in der Variante des Kontexts und hält das Ergebnis fest.
 async function checkPage(page, path, { viewport, colorScheme, forced, lang }) {
   await openPage(page, path);
+  // Auf der Tipps-Seite auch das Ergebnis prüfen, nicht nur die Schaltfläche.
+  if (path === 'insights') {
+    await page.locator('#insights-generate').click();
+    await page.locator('#insights-disclaimer').waitFor({ timeout: 15000 });
+  }
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const blocking = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);

@@ -1,0 +1,100 @@
+@using System.Net
+@using CleanArchitecture.Contracts
+@using CleanArchitecture.Presentation.UI.Services
+@using Microsoft.Extensions.Localization
+@using Refit
+@inject IInsightApi Api
+@inject InsightsFeature Feature
+@inject AuthSession Session
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+@inject ILogger<InsightsConsentSection> Logger
+
+@if (_available)
+{
+    <fieldset class="mb-4" id="insights-section">
+        <legend class="fs-6">@L["Insights_ConsentTitle"]</legend>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <input id="insights-consent" type="checkbox" aria-describedby="insights-consent-hint" disabled="@_busy"
+                   @bind:get="_granted" @bind:set="ChangeAsync" />
+            <label for="insights-consent">@L["Insights_ConsentLabel"]</label>
+        </div>
+        <p id="insights-consent-hint" class="form-text">@L["Insights_ConsentHint"]</p>
+        @if (_error is not null)
+        {
+            <div role="alert" class="alert theme-danger">@_error</div>
+        }
+        <p role="status" class="mb-0">@_status</p>
+    </fieldset>
+}
+
+@code {
+    private bool _available, _granted, _busy;
+    private string? _error, _status;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Session.IsAuthenticated)
+        {
+            await LoadAsync();
+        }
+    }
+
+    /// <summary>Liest den Stand neu, z. B. nachdem das Löschen des Profils die Einwilligung widerrufen hat.</summary>
+    public async Task ReloadAsync()
+    {
+        _status = null;
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        try
+        {
+            _granted = (await Api.GetConsentAsync()).Granted;
+            _available = true;
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            _available = false;
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            await Session.SignOutToLoginAsync(Navigation);
+        }
+        catch (Exception ex)
+        {
+            // Ohne bekannten Stand keinen Schalter anbieten; die übrige Profilseite bleibt nutzbar.
+            Logger.LogError(ex, "Einwilligung konnte nicht geladen werden");
+            _available = false;
+        }
+    }
+
+    private async Task ChangeAsync(bool granted)
+    {
+        _error = null;
+        _status = null;
+        _busy = true;
+        try
+        {
+            _granted = (await Api.SetConsentAsync(new InsightConsentRequest(granted))).Granted;
+            _status = L[_granted ? "Insights_ConsentOn" : "Insights_ConsentOff"].Value;
+            await Feature.RefreshAsync();
+        }
+        catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            await Session.SignOutToLoginAsync(Navigation);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Einwilligung konnte nicht geändert werden");
+            _error = L["Error_Generic"].Value;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
