@@ -11,15 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
-    <PackageReference Include="WolverineFx" Version="6.67.0" />
-    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.67.0" />
+    <PackageReference Include="WolverineFx" Version="6.68.1" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.68.1" />
   </ItemGroup>
 
   <!-- Roslyn auf einem Stand halten: EF Core Design verlangt 5.9.0, JasperFx.RuntimeCompiler (WolverineFx.RuntimeCompilation)

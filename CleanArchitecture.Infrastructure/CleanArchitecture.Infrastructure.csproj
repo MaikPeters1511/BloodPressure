@@ -7,17 +7,17 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
-      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
-      <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
+      <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.1" />
+      <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
       <!-- Treiber für EF Core 11: überschreibt die transitive Abhängigkeit von Aspire.Npgsql.EntityFrameworkCore.PostgreSQL 13.x (zieht EF Core 10). -->
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-      <PackageReference Include="MailKit" Version="5.0.0" />
-      <PackageReference Include="Polly.Core" Version="8.6.5" />
+      <PackageReference Include="MailKit" Version="5.1.0" />
+      <PackageReference Include="Polly.Core" Version="8.9.1" />
       <PackageReference Include="QuestPDF" Version="2026.9.2" />
-      <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
-      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
