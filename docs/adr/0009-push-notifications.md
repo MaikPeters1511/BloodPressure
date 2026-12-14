@@ -36,6 +36,9 @@
   spricht darüber hinaus nur die Hosts aus `Push:WebPush:AllowedHosts` an (Standard: die Push-Dienste von Chrome, Firefox,
   Edge und Safari) und folgt keinen Weiterleitungen. Das verhindert auch, dass ein hängender fremder Endpunkt die Zustellung
   für alle aufhält.
+- **Web-Oberfläche:** Die Wahl „aktiv“ speichert der Browser zusammen mit einem Hash der E-Mail-Adresse. Meldet sich eine
+  andere Person an, endet die Subscription, und sie wird nicht ungefragt angemeldet. Abmelden beendet Push in diesem Browser.
+  Endet die Sitzung ohne Abmelden (Tab geschlossen, Token abgelaufen), bleibt Push aktiv, wie bei Web-Push üblich.
 - APNs und Web-Push tragen das Geheimnis in der URL. Der Web-Push-Sender nutzt deshalb einen eigenen `HttpClient` ohne
   Logging, Traces und Wiederholungen; das gilt auch für den künftigen APNs-Sender.
 - Token und Subscription-Daten liegen im Klartext in PostgreSQL und erscheinen weder in Logs noch in Antworten.

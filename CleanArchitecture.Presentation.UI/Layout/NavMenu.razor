@@ -4,6 +4,7 @@
 @inject AuthSession Session
 @inject NotificationCounter Counter
 @inject InsightsFeature Insights
+@inject PushService Push
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedResource> L
 
@@ -54,7 +55,7 @@
                 <NavLink class="btn btn-text fs-5" href="profile">@L["Nav_Profile"]</NavLink>
             </div>
             <div class="nav-item px-3">
-                <button type="button" class="btn btn-text fs-5" @onclick="SignOutAsync">@L["Nav_Logout"]</button>
+                <button id="logout-button" type="button" class="btn btn-text fs-5" @onclick="SignOutAsync">@L["Nav_Logout"]</button>
             </div>
         }
         else
@@ -81,6 +82,7 @@
         {
             await Counter.RefreshAsync();
             await Insights.RefreshAsync();
+            await Push.SyncAsync();
         }
     }
 
@@ -92,9 +94,11 @@
         {
             await Counter.RefreshAsync();
             await Insights.RefreshAsync();
+            await Push.SyncAsync();
         }
         else
         {
+            Push.Reset();
             Insights.Reset();
             Counter.Set(0);
         }
@@ -107,6 +111,7 @@
 
     private async Task SignOutAsync()
     {
+        await Push.SignOutAsync();
         await Session.LogoutAsync();
         Navigation.NavigateTo("login");
     }

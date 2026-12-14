@@ -95,6 +95,9 @@ jobs:
       Cors__AllowedOrigins__0: http://localhost:5296
       ASPNETCORE_ENVIRONMENT: Development
       Insights__Enabled: "true"
+      # Zeigt den Push-Abschnitt im Profil. Der Prüflauf abonniert nie, deshalb genügt ein Platzhalter statt eines Schlüssels.
+      Push__Enabled: "true"
+      Push__WebPush__PublicKey: a11y-check
       # Der Prüflauf lädt jede Seite in vielen Varianten mit demselben Nutzer und läuft sonst ins Limit von 100 je Minute (429).
       RateLimiting__PermitLimitPerMinute: "2000"
     steps:

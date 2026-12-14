@@ -29,6 +29,8 @@ builder.Services.AddScoped<ILanguageService, LanguageService>();
 builder.Services.AddScoped<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>, LanguageLocalizer>();
 builder.Services.AddSingleton<NotificationCounter>();
 builder.Services.AddSingleton<InsightsFeature>();
+builder.Services.AddScoped<IPushInterop, PushInterop>();
+builder.Services.AddScoped<PushService>();
 builder.Services.AddSingleton<IAccessTokenProvider>(sp => sp.GetRequiredService<AuthSession>());
 
 // Die API-Adresse kommt aus wwwroot/appsettings.json (Api:BaseUrl), nie aus dem Code.
