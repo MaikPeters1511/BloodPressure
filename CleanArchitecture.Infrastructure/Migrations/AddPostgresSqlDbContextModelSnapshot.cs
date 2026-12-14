@@ -16,13 +16,13 @@ partial class AddPostgresSqlDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203091526_AddInsightsConsent";
+    public override string LastMigrationId => "20261214112502_AddPushDelivery";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -67,6 +67,55 @@ partial class AddPostgresSqlDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("BloodPressure");
             });
 
+        modelBuilder.Entity("CleanArchitecture.Domain.Entities.DeviceRegistration", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Auth")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Culture")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)");
+
+                b.Property<string>("P256dh")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Platform")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("Token")
+                    .IsRequired()
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Token")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("DeviceRegistration");
+            });
+
         modelBuilder.Entity("CleanArchitecture.Domain.Entities.Notification", b =>
             {
                 b.Property<Guid>("Id")
@@ -108,6 +157,50 @@ partial class AddPostgresSqlDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId", "ReadAt", "CreatedAt");
 
                 b.ToTable("Notification");
+            });
+
+        modelBuilder.Entity("CleanArchitecture.Domain.Entities.PushDelivery", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("DeviceRegistrationId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTime>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("NotificationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DeviceRegistrationId");
+
+                b.HasIndex("NotificationId");
+
+                b.HasIndex("Status", "NextAttemptAt");
+
+                b.ToTable("PushDelivery");
             });
 
         modelBuilder.Entity("CleanArchitecture.Domain.Entities.Reminder", b =>
@@ -373,6 +466,23 @@ partial class AddPostgresSqlDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("BloodPressure");
             });
 
+        modelBuilder.Entity("CleanArchitecture.Domain.Entities.PushDelivery", b =>
+            {
+                b.HasOne("CleanArchitecture.Domain.Entities.DeviceRegistration", "Device")
+                    .WithMany()
+                    .HasForeignKey("DeviceRegistrationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("CleanArchitecture.Domain.Entities.Notification", null)
+                    .WithMany("Deliveries")
+                    .HasForeignKey("NotificationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Device");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -422,6 +532,11 @@ partial class AddPostgresSqlDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("CleanArchitecture.Domain.Entities.Notification", b =>
+            {
+                b.Navigation("Deliveries");
             });
 #pragma warning restore 612, 618
     }

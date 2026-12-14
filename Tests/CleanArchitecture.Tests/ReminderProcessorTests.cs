@@ -1,3 +1,4 @@
+using CleanArchitecture.Application.Push;
 using CleanArchitecture.Application.Reminders;
 using CleanArchitecture.Contracts;
 using CleanArchitecture.Domain.Entities;
@@ -18,7 +19,10 @@ public class ReminderProcessorTests
     private readonly FakeBloodPressureRepository _measurements = new();
 
     private ReminderProcessor Processor() =>
-        new(_reminders, _measurements, _notifications, _time, NullLogger<ReminderProcessor>.Instance);
+        new(_reminders, _measurements, _notifications, _time,
+            // Push ist hier aus; die Zustellung prüft ReminderPushTests.
+            new ReminderPushNotifier(null!, new FakePushSender(), new PushOptions(false), _time, NullLogger<ReminderPushNotifier>.Instance),
+            NullLogger<ReminderProcessor>.Instance);
 
     private void SetBerlinTime(int hour, int minute) =>
         _time.SetUtcNow(new DateTimeOffset(2026, 11, 4, hour - 1, minute, 0, TimeSpan.Zero));

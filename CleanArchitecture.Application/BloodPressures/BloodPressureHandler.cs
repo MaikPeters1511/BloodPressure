@@ -1,3 +1,4 @@
+using CleanArchitecture.Application.Push;
 using CleanArchitecture.Contracts;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Domain.IRepository;
@@ -46,7 +47,8 @@ public static class BloodPressureHandler
     }
 
     public static async Task<BloodPressureDto> Handle(
-        CreateBloodPressure command, IBloodPressureRepository repository, TimeProvider timeProvider, CancellationToken ct)
+        CreateBloodPressure command, IBloodPressureRepository repository, IDeviceRepository devices, PushOptions push,
+        TimeProvider timeProvider, CancellationToken ct)
     {
         var entity = new BloodPressure
         {
@@ -58,7 +60,22 @@ public static class BloodPressureHandler
             Oxygen = command.Oxygen
         };
         // Kritische Werte erzeugen in derselben Transaktion eine Benachrichtigung (kein Verlust bei Abbruch).
-        var notification = Notification.ForCriticalReading(entity, timeProvider.GetUtcNow().UtcDateTime);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var notification = Notification.ForCriticalReading(entity, now);
+        if (notification is not null && push.Enabled)
+        {
+            // Outbox: die Zustellaufträge werden mit Messung und Hinweis gespeichert, gesendet wird später (ADR 0009).
+            foreach (var device in await devices.GetForUserAsync(command.UserId, ct))
+            {
+                notification.Deliveries.Add(new PushDelivery
+                {
+                    DeviceRegistrationId = device.Id,
+                    CreatedAt = now,
+                    NextAttemptAt = now
+                });
+            }
+        }
+
         await repository.AddAsync(entity, notification, ct);
         return BloodPressureMapping.ToDto(entity);
     }

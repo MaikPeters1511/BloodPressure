@@ -5,7 +5,7 @@ Zusammenfassung der Arbeit und Recherchen dieser Claude-Code-Sitzung. Maßgeblic
 ## 1. Offen zuerst
 - **CD läuft wieder:** Von 2026-12-10 bis zum Fix in #130 schlug `CD` fehl (kein neues Container-Image seit 2026-12-03). Geprüft am 2026-12-14: Der CD-Lauf für Commit 112df67 ist erfolgreich (Image gebaut, gescannt und nach GHCR veröffentlicht).
 - **Fachliche Freigabe der Tipp-Texte (T11.3):** wer prüft? Bis dahin bleiben die Tipps aus.
-- **Passkeys:** Domain (Relying-Party-ID) fehlt. **Push-Registrierung:** alle offenen Fragen entschieden (in der Spec), noch nicht umgesetzt; nötig sind Firebase-Projekt und Apple-Zugang. **Altdaten-Übernahme (R-06):** so lassen? **Epic 11, offene Fragen** (T11.1).
+- **Passkeys:** Domain (Relying-Party-ID) fehlt. **Push:** Backend umgesetzt (ADR 0009: Geräte-Endpunkte, Outbox, Dispatcher), abgeschaltet und ohne echten Sender; es fehlen Sender, Oberflächen und Gerätetests. Nötig sind Firebase-Projekt und Apple-Zugang. **Altdaten-Übernahme (R-06):** so lassen? **Epic 11, offene Fragen** (T11.1).
 - **Epic 9 (KI-Zusammenfassung), Epic 10 (Geräteimport):** nur geplant.
 - **Von Hand zu prüfen:** MAUI-Tipps-Ansichten (nie gesehen), Android-Emulator (nicht installiert), CSV in Excel.
 - **Keine offenen PRs oder Issues** (Stand 2026-12-14): Dependabot #120 ohne Merge geschlossen (nichts braucht die zusätzlichen Polly-Verweise). Issues #9 (Blazor) und #10 (MAUI-App) als erledigt geschlossen, #7 (WPF-App) als nicht geplant.

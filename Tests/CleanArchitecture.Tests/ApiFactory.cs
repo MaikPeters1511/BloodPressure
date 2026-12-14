@@ -15,12 +15,18 @@ namespace CleanArchitecture.Tests;
 /// Startet die API im Speicher. Ohne Connection String: Fake-Repository und Test-Anmeldung (Header <c>X-Test-User</c>).
 /// Mit Connection String: echte Datenbank und echte Identity-Endpunkte.
 /// </summary>
-public sealed class ApiFactory(string? connectionString = null, IReadOnlyDictionary<string, string>? settings = null)
+public sealed class ApiFactory(
+    string? connectionString = null,
+    IReadOnlyDictionary<string, string>? settings = null,
+    Action<IServiceCollection>? configureServices = null)
     : WebApplicationFactory<Program>
 {
     public FakeBloodPressureRepository Repository { get; } = new();
 
     public CapturingLoggerProvider Logs { get; } = new();
+
+    /// <summary>Connection String der Testdatenbank (nur im Echtmodus).</summary>
+    public string? ConnectionString => connectionString;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -37,6 +43,10 @@ public sealed class ApiFactory(string? connectionString = null, IReadOnlyDiction
         }
 
         builder.ConfigureLogging(logging => logging.AddProvider(Logs));
+        if (configureServices is not null)
+        {
+            builder.ConfigureTestServices(configureServices);
+        }
 
         if (connectionString is not null)
         {

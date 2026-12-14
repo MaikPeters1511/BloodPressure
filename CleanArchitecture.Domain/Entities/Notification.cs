@@ -22,6 +22,9 @@ public class Notification
     public DateTime CreatedAt { get; set; }
     public DateTime? ReadAt { get; set; }
 
+    /// <summary>Zustellaufträge für Push; werden mit dem Hinweis in derselben Transaktion gespeichert.</summary>
+    public List<PushDelivery> Deliveries { get; } = [];
+
     /// <summary>Hinweis, wenn eine Messung stark erhöht ist (ab 180/110 mmHg); sonst <c>null</c>.</summary>
     public static Notification? ForCriticalReading(BloodPressure measurement, DateTime nowUtc)
     {

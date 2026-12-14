@@ -1,3 +1,4 @@
+using CleanArchitecture.Application.Push;
 using CleanArchitecture.Application.Tips;
 using CleanArchitecture.Infrastructure.Insights;
 using CleanArchitecture.Application;
@@ -54,6 +55,20 @@ builder.Services.AddAuthorization();
 if (builder.Configuration.GetValue("Reminders:WorkerEnabled", true))
 {
     builder.Services.AddHostedService<ReminderWorker>();
+}
+
+// Push-Hinweise (ADR 0009): standardmäßig aus, bis Datenschutztext und Einwilligung geprüft sind.
+var pushOptions = new PushOptions(builder.Configuration.GetValue("Push:Enabled", false))
+{
+    MaxAttempts = Math.Clamp(builder.Configuration.GetValue("Push:MaxAttempts", 8), 1, 20),
+    MaxAge = TimeSpan.FromHours(Math.Clamp(builder.Configuration.GetValue("Push:MaxAgeHours", 24), 1, 168)),
+    RegistrationLifetime = TimeSpan.FromDays(Math.Clamp(builder.Configuration.GetValue("Push:RegistrationLifetimeDays", 60), 1, 365)),
+    WebPushPublicKey = builder.Configuration["Push:WebPush:PublicKey"]
+};
+builder.Services.AddSingleton(pushOptions);
+if (pushOptions.Enabled && builder.Configuration.GetValue("Push:WorkerEnabled", true))
+{
+    builder.Services.AddHostedService<PushWorker>();
 }
 
 // Persönliche Tipps (Epic 11): Das Modell ist standardmäßig aus; eine Adresse außerhalb dieses Rechners braucht in
@@ -175,6 +190,8 @@ if (builder.Configuration.GetValue("ForwardedHeaders:Enabled", false))
 
     app.UseForwardedHeaders(forwarded);
 }
+
+PushStartupCheck.Validate(pushOptions, app.Environment.IsProduction(), app.Services.GetRequiredService<IPushSender>());
 
 app.UseExceptionHandler();
 
