@@ -186,11 +186,12 @@ _Entfällt._
   - Erledigt: Endpunkte, Einwilligung, Contracts; Wartezeit je Nutzer, Zwischenspeicher (24 h, je Instanz) und Begrenzung gleichzeitiger Aufrufe für Modellaufrufe. Entscheidung: Während der Wartezeit gibt es Regel-Tipps mit Hinweis statt eines Fehlers; standardmäßig aus (`Insights__Enabled`)
 - [x] T11.7 (frontend/ux) Blazor `Insights.razor` und Profilabschnitt, MAUI `InsightsPage` und Schalter; i18n DE/EN, `aria-live`, Abbrechen, Haftungs- und Arzthinweis; A11y-Skript um die Seite erweitern
   - Erledigt: Blazor (#110) und MAUI (#112); Navigation bzw. Profilabschnitt nur bei eingeschalteter Funktion. Die MAUI-Ansichten sind nur per Tests und Build geprüft, **noch nicht auf einem Simulator oder Gerät angesehen**
-- [ ] T11.8 (qa) CI-Tests mit Fake-Modell (alle Scenarios), optionaler Test gegen echtes LM Studio (`Manual`), fester Satz synthetischer Profile als Qualitätsprüfung, Messung der Antwortzeit auf der Zielhardware
-- [ ] T11.9 (sec) Review: Prompt-Injection (nur Zahlen im Prompt), keine Personendaten in Logs und Prompts, Einwilligung und Widerruf, Rate-Limit, Freigabe für Remote-Adressen, Konfiguration ohne Geheimnisse; OWASP-Bericht ergänzen
-  - Teil erledigt (ohne Modell): [Bericht](../../docs/security/owasp-epic-11.md). Offen: alle Punkte rund um Prompts und Modell
-- [ ] T11.10 (doc) README, ADR 0008, Betriebshinweise (LM Studio ist eine Desktop-Anwendung; Hardware, Modellwechsel, Alternativen für den Serverbetrieb)
-  - README, ADR 0008 und [Betriebshinweise](../../docs/betrieb-persoenliche-tipps.md) für den Stand ohne Modell liegen vor; mit dem Modell nachziehen
+- [x] T11.8 (qa) CI-Tests mit Fake-Modell (alle Scenarios), optionaler Test gegen echtes LM Studio (`Manual`), fester Satz synthetischer Profile als Qualitätsprüfung, Messung der Antwortzeit auf der Zielhardware
+  - Erledigt: Tests mit Fake-Modell, manueller Test, 12 feste synthetische Profile (`TipQualitySet`) als Qualitätsprüfung, Antwortzeiten in den Betriebshinweisen. Kein geprobtes Modell besteht die Schwelle
+- [x] T11.9 (sec) Review: Prompt-Injection (nur Zahlen im Prompt), keine Personendaten in Logs und Prompts, Einwilligung und Widerruf, Rate-Limit, Freigabe für Remote-Adressen, Konfiguration ohne Geheimnisse; OWASP-Bericht ergänzen
+  - Erledigt für den jetzigen Stand, siehe [Bericht](../../docs/security/owasp-epic-11.md); offen bleiben die dort genannten Restrisiken
+- [x] T11.10 (doc) README, ADR 0008, Betriebshinweise (LM Studio ist eine Desktop-Anwendung; Hardware, Modellwechsel, Alternativen für den Serverbetrieb)
+  - Erledigt: README, ADR 0008, Betriebshinweise inklusive Modellstand
 
 ## 9. Acceptance Criteria (DoD)
 - [ ] Alle Scenarios als Tests grün (mit Fake-Modell in der CI).

@@ -1,7 +1,7 @@
 # Change: Umstellung auf .NET 11 und aktuelle Abhängigkeiten
 
-> **Status:** in-progress
-> Ablage: `UserStories/dotnet-11-umstellung.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-dotnet-11-umstellung.openspec.md`)
+> **Status:** archived (2026-12-14)
+> Ablage: `UserStories/archive/2026-12-14-dotnet-11-umstellung.openspec.md` · Requirements in `UserStories/specs/plattform.openspec.md`
 
 ## 1. Proposal (Why & What)
 - **Why:** .NET 11 ist veröffentlicht (SDK 11.0.100 liegt vor). Die Lösung läuft auf .NET 10; Microsoft-Pakete in 11.x lassen sich dort nicht verwenden, Dependabot meldet sie ständig. Ein einheitlicher Stand vermeidet Mischzustände und hält die Plattform im Support.
