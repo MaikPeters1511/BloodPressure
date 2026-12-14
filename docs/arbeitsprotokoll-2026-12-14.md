@@ -8,8 +8,8 @@ Zusammenfassung der Arbeit und Recherchen dieser Claude-Code-Sitzung. Maßgeblic
 - **Passkeys:** Domain (Relying-Party-ID) fehlt. **Push-Registrierung:** offene Fragen 1, 4, 5, 11. **Altdaten-Übernahme (R-06):** so lassen? **Epic 11, offene Fragen** (T11.1).
 - **Epic 9 (KI-Zusammenfassung), Epic 10 (Geräteimport):** nur geplant.
 - **Von Hand zu prüfen:** MAUI-Tipps-Ansichten (nie gesehen), Android-Emulator (nicht installiert), CSV in Excel.
-- **Dependabot #120** offen, nicht übernommen (nichts braucht die zusätzlichen Polly-Verweise).
-- **Lokal:** .NET-SDK 11.0.100 (verfügbar 11.0.101), globales `dotnet ef` 11.0.0.
+- **Keine offenen PRs oder Issues** (Stand 2026-12-14): Dependabot #120 ohne Merge geschlossen (nichts braucht die zusätzlichen Polly-Verweise). Issues #9 (Blazor) und #10 (MAUI-App) als erledigt geschlossen, #7 (WPF-App) als nicht geplant.
+- **Lokal aktuell:** .NET-SDK 11.0.101, globales `dotnet ef` 11.0.1. Damit Backend-Build ohne Fehler und Tests grün (390 API, 2 manuelle übersprungen; 213 UI; 201 MAUI-Core).
 
 ## 2. Was gemacht wurde
 
@@ -135,3 +135,4 @@ Zusammenfassung der Arbeit und Recherchen dieser Claude-Code-Sitzung. Maßgeblic
 | [#128](https://github.com/MaikPeters1511/BloodPressure/pull/128) | 2026-12-14 | test(insights): fixed quality set for tips; docs: archive finished specs |
 | [#129](https://github.com/MaikPeters1511/BloodPressure/pull/129) | 2026-12-14 | fix(export): show the category in German in the PDF report |
 | [#130](https://github.com/MaikPeters1511/BloodPressure/pull/130) | 2026-12-14 | fix(docker): upgrade glibc in the API image (CVE-2026-136270) |
+| [#131](https://github.com/MaikPeters1511/BloodPressure/pull/131) | 2026-12-14 | docs: add work log as of 2026-12-14 |
