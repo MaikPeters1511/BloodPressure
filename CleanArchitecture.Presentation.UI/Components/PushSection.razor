@@ -1,0 +1,125 @@
+@using CleanArchitecture.Presentation.UI.Services
+@using Microsoft.Extensions.Localization
+@inject PushService Push
+@inject AuthSession Session
+@inject IStringLocalizer<SharedResource> L
+@inject ILogger<PushSection> Logger
+
+@if (_status != PushStatus.Unavailable)
+{
+    <fieldset class="mb-4" id="push-section">
+        <legend class="fs-6">@L["Push_Title"]</legend>
+        @switch (_status)
+        {
+            case PushStatus.Unsupported:
+                <p>@L["Push_Unsupported"]</p>
+                break;
+            case PushStatus.Denied:
+                <p>@L["Push_Denied"]</p>
+                break;
+            case PushStatus.Active:
+                <button id="push-toggle" type="button" class="btn btn-outline theme-secondary" disabled="@_busy" @onclick="DisableAsync">@L["Push_Disable"]</button>
+                break;
+            default:
+                @if (_explaining)
+                {
+                    <div id="push-explain" role="group" aria-labelledby="push-explain-title" tabindex="-1" @ref="_explanation">
+                        <p id="push-explain-title"><strong>@L["Push_ExplainTitle"]</strong></p>
+                        <p>@L["Push_Explain"]</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button id="push-confirm" type="button" class="btn btn-solid theme-primary" disabled="@_busy" @onclick="EnableAsync">@L["Push_Confirm"]</button>
+                            <button id="push-later" type="button" class="btn btn-outline theme-secondary" disabled="@_busy" @onclick="() => _explaining = false">@L["Push_NotNow"]</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <button id="push-toggle" type="button" class="btn btn-outline theme-primary" disabled="@_busy" @onclick="Explain">@L["Push_Enable"]</button>
+                }
+                break;
+        }
+        @if (_error is not null)
+        {
+            <div role="alert" class="alert theme-danger mt-2">@_error</div>
+        }
+        <p role="status" class="mb-0 mt-2">@Message</p>
+    </fieldset>
+}
+
+@code {
+    private PushStatus _status = PushStatus.Unavailable;
+    private bool _busy, _explaining, _focusExplanation, _changed;
+    private string? _error;
+    private ElementReference _explanation;
+
+    // Beim Laden wird nur ein aktiver Zustand genannt; "aus" erst, wenn der Nutzer etwas geändert hat.
+    private string? Message => _status switch
+    {
+        PushStatus.Active => L["Push_StatusActive"].Value,
+        PushStatus.Off when _changed => L["Push_StatusOff"].Value,
+        _ => null
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        try
+        {
+            _status = await Push.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            // Die übrige Profilseite bleibt nutzbar.
+            Logger.LogWarning("Push-Status konnte nicht geladen werden ({Error})", ex.GetType().Name);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusExplanation && _explaining)
+        {
+            _focusExplanation = false;
+            await _explanation.FocusAsync();
+        }
+    }
+
+    private void Explain()
+    {
+        _error = null;
+        _explaining = _focusExplanation = true;
+    }
+
+    private Task EnableAsync() => ChangeAsync(Push.EnableAsync);
+
+    private Task DisableAsync() => ChangeAsync(async () =>
+    {
+        await Push.DisableAsync();
+        return PushStatus.Off;
+    });
+
+    private async Task ChangeAsync(Func<Task<PushStatus>> change)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var status = await change();
+            _changed = true;
+            _status = status;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("Push konnte nicht geändert werden ({Error})", ex.GetType().Name);
+            _error = L["Error_Generic"].Value;
+        }
+        finally
+        {
+            _busy = false;
+            _explaining = false;
+        }
+    }
+}

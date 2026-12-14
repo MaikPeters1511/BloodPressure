@@ -95,6 +95,11 @@ async function checkPage(page, path, { viewport, colorScheme, forced, lang }) {
     await page.locator('#insights-generate').click();
     await page.locator('#insights-disclaimer').waitFor({ timeout: 15000 });
   }
+  // Profil: auch den Push-Erklärtext prüfen (abonniert wird nie).
+  if (path === 'profile') {
+    await page.locator('#push-toggle').click();
+    await page.locator('#push-explain').waitFor({ timeout: 15000 });
+  }
   const axe = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const blocking = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -148,6 +153,9 @@ try {
       if (forced && viewport.width !== 1280) continue;
       // Feste deutsche Browsersprache: die Oberfläche richtet sich nach navigator.language, die Prüfung nutzt die deutschen Beschriftungen.
       const context = await browser.newContext({ viewport, colorScheme, locale: 'de-DE', reducedMotion: 'reduce' });
+      // Chromium ohne Fenster meldet Benachrichtigungen immer als blockiert, auch mit erteilter Erlaubnis. Ohne diese
+      // Vorgabe fehlten Schalter und Erklärtext, und sie blieben ungeprüft.
+      await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
       if (forced) await context.addInitScript((value) => { try { localStorage.setItem('bp.theme', value); } catch (e) { /* ignorieren */ } }, forced);
       if (lang) await context.addInitScript((value) => { try { localStorage.setItem('bp.lang', value); } catch (e) { /* ignorieren */ } }, lang);
       const page = await context.newPage();

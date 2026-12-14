@@ -463,3 +463,98 @@ public sealed class FakeTwoFactorBackend : ITwoFactorApi
         return Task.FromResult(new TwoFactorResponse(Key, CodesLeft, codes, Enabled, false));
     }
 }
+
+/// <summary>Geräte-API. Standard: Push am Server abgeschaltet (404), wie die Voreinstellung.</summary>
+public sealed class FakeDeviceApi(List<string> calls) : IDeviceApi
+{
+    public bool Enabled { get; set; }
+    public Exception? RegisterFailsWith { get; set; }
+    public Exception? RemoveFailsWith { get; set; }
+    public List<(Guid Id, DeviceRegistrationRequest Request)> Registered { get; } = [];
+    public List<Guid> Removed { get; } = [];
+
+    public Task RegisterAsync(Guid installationId, DeviceRegistrationRequest request, CancellationToken cancellationToken = default)
+    {
+        if (RegisterFailsWith is not null)
+        {
+            return Task.FromException(RegisterFailsWith);
+        }
+
+        calls.Add("register-device");
+        Registered.Add((installationId, request));
+        return Task.CompletedTask;
+    }
+
+    public Task RemoveAsync(Guid installationId, CancellationToken cancellationToken = default)
+    {
+        if (RemoveFailsWith is not null)
+        {
+            return Task.FromException(RemoveFailsWith);
+        }
+
+        calls.Add("remove");
+        Removed.Add(installationId);
+        return Task.CompletedTask;
+    }
+
+    public Task<WebPushKeyDto> GetWebPushKeyAsync(CancellationToken cancellationToken = default)
+        => Enabled
+            ? Task.FromResult(new WebPushKeyDto("public-key"))
+            : Task.FromException<WebPushKeyDto>(ApiExceptions.Create(HttpStatusCode.NotFound));
+}
+
+public sealed class FakePushInterop(List<string> calls) : IPushInterop
+{
+    public const string Endpoint = "https://push.example.test/sub/1";
+
+    public bool Supported { get; set; } = true;
+    public string Permission { get; set; } = "default";
+    public string PermissionAnswer { get; set; } = "granted";
+    public int PermissionRequests { get; private set; }
+    public bool Subscribed { get; private set; }
+    public List<string> SubscribeKeys { get; } = [];
+    public Dictionary<string, string> Items { get; } = [];
+
+    public Task<PushBrowserState> GetStateAsync() => Task.FromResult(new PushBrowserState(Supported, Permission));
+
+    public Task<string> RequestPermissionAsync()
+    {
+        PermissionRequests++;
+        Permission = PermissionAnswer;
+        return Task.FromResult(Permission);
+    }
+
+    public Task<WebPushSubscription> SubscribeAsync(string publicKey)
+    {
+        SubscribeKeys.Add(publicKey);
+        Subscribed = true;
+        return Task.FromResult(new WebPushSubscription(Endpoint, new WebPushKeys("p256dh", "auth")));
+    }
+
+    public Task UnsubscribeAsync()
+    {
+        if (Subscribed)
+        {
+            calls.Add("unsubscribe");
+        }
+
+        Subscribed = false;
+        return Task.CompletedTask;
+    }
+
+    public Task<string?> GetItemAsync(string key) => Task.FromResult(Items.GetValueOrDefault(key));
+
+    public Task SetItemAsync(string key, string? value)
+    {
+        if (value is null)
+        {
+            Items.Remove(key);
+        }
+        else
+        {
+            Items[key] = value;
+        }
+
+        return Task.CompletedTask;
+    }
+}

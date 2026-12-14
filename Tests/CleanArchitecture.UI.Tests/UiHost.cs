@@ -23,6 +23,10 @@ public sealed class UiHost : IDisposable
     public FakeProfileApi Profile { get; } = new();
     public FakeTwoFactorBackend TwoFactor { get; } = new();
     public FakeTheme Theme { get; } = new();
+    /// <summary>Reihenfolge der Aufrufe, die beim Abmelden zählt.</summary>
+    public List<string> Calls { get; } = [];
+    public FakeDeviceApi Devices { get; }
+    public FakePushInterop Push { get; }
     public FakeLanguage Language { get; }
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 11, 4, 12, 0, 0, TimeSpan.Zero));
     public AuthSession Session { get; }
@@ -31,6 +35,9 @@ public sealed class UiHost : IDisposable
     {
         Language = new FakeLanguage(culture);
         Session = new AuthSession(Storage, Auth, Time);
+        Devices = new FakeDeviceApi(Calls);
+        Push = new FakePushInterop(Calls);
+        Auth.OnLogout = _ => { Calls.Add("logout"); return Task.CompletedTask; };
         Context.Services.AddLogging();
         Context.Services.AddSingleton<IStringLocalizer<SharedResource>>(new FixedCultureLocalizer(() => new CultureInfo(Language.Current)));
         Context.Services.AddSingleton<ITokenStorage>(Storage);
@@ -46,6 +53,9 @@ public sealed class UiHost : IDisposable
         Context.Services.AddSingleton<NotificationCounter>();
         Context.Services.AddSingleton<IInsightApi>(Insights);
         Context.Services.AddSingleton<InsightsFeature>();
+        Context.Services.AddSingleton<IDeviceApi>(Devices);
+        Context.Services.AddSingleton<IPushInterop>(Push);
+        Context.Services.AddSingleton<PushService>();
         Context.JSInterop.Mode = JSRuntimeMode.Loose;
         Context.Services.AddSingleton<TimeProvider>(Time);
         Context.Services.AddSingleton(Session);

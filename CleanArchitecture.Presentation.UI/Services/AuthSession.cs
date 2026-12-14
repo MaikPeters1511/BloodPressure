@@ -51,8 +51,10 @@ public sealed class AuthSession(ITokenStorage storage, IAuthApi authApi, TimePro
     /// </summary>
     public async Task LoginAsync(string email, string password, string? twoFactorCode = null, string? recoveryCode = null, CancellationToken cancellationToken = default)
     {
-        await StoreAsync(await authApi.LoginAsync(new LoginRequest(email, password, twoFactorCode, recoveryCode), cancellationToken));
+        var tokens = await authApi.LoginAsync(new LoginRequest(email, password, twoFactorCode, recoveryCode), cancellationToken);
+        // Vor dem Speichern: Abonnenten von Changed sollen den Nutzer der neuen Anmeldung sehen.
         Email = email;
+        await StoreAsync(tokens);
     }
 
     /// <summary>Registriert den Nutzer. Angemeldet wird nicht: erst nach der Bestätigung der E-Mail-Adresse.</summary>

@@ -206,4 +206,15 @@
   <data name="Insights_ConsentOn" xml:space="preserve"><value>Persönliche Tipps sind eingeschaltet.</value></data>
   <data name="Insights_ConsentOff" xml:space="preserve"><value>Persönliche Tipps sind ausgeschaltet.</value></data>
   <data name="Insights_Busy" xml:space="preserve"><value>Der Server ist gerade ausgelastet. Bitte versuche es gleich noch einmal.</value></data>
+  <data name="Push_Title" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="Push_Enable" xml:space="preserve"><value>Push-Hinweise aktivieren</value></data>
+  <data name="Push_Disable" xml:space="preserve"><value>Push-Hinweise ausschalten</value></data>
+  <data name="Push_ExplainTitle" xml:space="preserve"><value>Push-Hinweise in diesem Browser</value></data>
+  <data name="Push_Explain" xml:space="preserve"><value>Du wirst an Messerinnerungen und bei kritischen Werten auch bei geschlossener Seite erinnert. Die Nachricht sagt nur, dass es einen neuen Hinweis gibt: keine Messwerte, keine Kategorie. Dafür werden eine Adresse deines Browsers beim Push-Dienst des Browserherstellers und deine Sprache gespeichert. Du kannst das jederzeit ausschalten. Die Hinweise sind keine ärztliche Beratung.</value></data>
+  <data name="Push_Confirm" xml:space="preserve"><value>Aktivieren</value></data>
+  <data name="Push_NotNow" xml:space="preserve"><value>Nicht jetzt</value></data>
+  <data name="Push_StatusActive" xml:space="preserve"><value>Push-Hinweise sind aktiv.</value></data>
+  <data name="Push_StatusOff" xml:space="preserve"><value>Push-Hinweise sind aus.</value></data>
+  <data name="Push_Denied" xml:space="preserve"><value>Der Browser blockiert Benachrichtigungen. Erlaube sie in den Browser-Einstellungen für diese Seite und lade die Seite neu.</value></data>
+  <data name="Push_Unsupported" xml:space="preserve"><value>Dieser Browser wird für Push-Hinweise nicht unterstützt.</value></data>
 </root>

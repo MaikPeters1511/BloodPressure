@@ -1,6 +1,6 @@
 # Change: Push-Registrierung im Frontend (MAUI iOS/Android und Web)
 
-> **Status:** in-progress (Backend mit Web-Push-Sender umgesetzt, abgeschaltet; FCM, APNs, Oberflächen und Gerätetests fehlen)
+> **Status:** in-progress (Backend, Web-Push-Sender und Web-Oberfläche umgesetzt, abgeschaltet; FCM, APNs, MAUI und Gerätetests fehlen)
 > Ablage: `UserStories/frontend-push-registrierung.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-frontend-push-registrierung.openspec.md`)
 > Quelle: Epic 6, Task T6.5 (`UserStories/epics/epic-06-erinnerungen-warnungen.openspec.md`), ADR 0003 („Push-Zustellung (FCM/APNs) ist eine Folge-Change“).
 > Abhängigkeiten: Epic 1 (Auth), Epic 6 T6.1–T6.4 (gespeicherte Benachrichtigungen, abgeschlossen).
@@ -413,7 +413,7 @@ Entfällt.
 - [x] 15. (backend) Registrierungen auf Plattform `web` erweitern (Subscription-Felder, Validierung), VAPID-Konfiguration (privater Schlüssel nur per Secret), Web-Push-Sender (hinter `IPushSender`)
 - [x] 16. (backend) Outbox für kritische Hinweise: Entität `PushDelivery` (Status, Versuche, nächster Versuch, Fehlercode), Eintrag in derselben Transaktion, Dispatcher mit Backoff und Sperre je Auftrag (`SKIP LOCKED`), Migration, Tests (Neustart, Backoff, `Failed`, Doppelzustellung); Ergänzung von ADR 0003 zum Mehrinstanzbetrieb
 - [x] 17. (backend) Repository-Methode „alle Registrierungen und offenen Aufträge eines Nutzers löschen“, getestet; Verdrahtung mit Konto-Löschen, sobald dieses existiert (Abhängigkeit, siehe Requirement)
-- [ ] 18. (frontend) Web: Tests (bUnit, Interop-Fake) für Einwilligung, Statuszustände, Subscribe/Unsubscribe, Abmelden-Reihenfolge, Vormerkung, nicht unterstützter Browser, DE/EN-Parität; `service-worker.js`, JS-Interop `IPushInterop`, Abschnitt in `Profile.razor`, `SharedResource` DE/EN, ARIA (`fieldset`/`legend`, `aria-live`, Labels, Tastatur)
+- [x] 18. (frontend) Web: Tests (bUnit, Interop-Fake) für Einwilligung, Statuszustände, Subscribe/Unsubscribe, Abmelden-Reihenfolge, Vormerkung, nicht unterstützter Browser, DE/EN-Parität; `service-worker.js`, JS-Interop `IPushInterop`, Abschnitt in `Profile.razor`, `SharedResource` DE/EN, ARIA (`fieldset`/`legend`, `aria-live`, Labels, Tastatur)
 - [ ] 19. (qa) Web-Push im Browser prüfen (Chrome, Firefox, Safari soweit unterstützt), axe-Lauf für den neuen Abschnitt, Eintrag in `docs/a11y/`
 - [ ] 20. (devops/architect) Zielplattformen in `CleanArchitecture.Presentation.Maui.csproj` klären: `net10.0-maccatalyst` und `net10.0-windows…` sind dort als Targets enthalten, Push ist dort nicht unterstützt; ob die Targets entfernt werden, ist separat zu entscheiden (nicht Teil dieser Change)
 
