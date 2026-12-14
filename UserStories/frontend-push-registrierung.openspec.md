@@ -1,6 +1,6 @@
 # Change: Push-Registrierung im Frontend (MAUI iOS/Android und Web)
 
-> **Status:** proposed
+> **Status:** in-progress (Backend ohne echten Sender umgesetzt, abgeschaltet; Sender, Oberflächen und Gerätetests fehlen)
 > Ablage: `UserStories/frontend-push-registrierung.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-frontend-push-registrierung.openspec.md`)
 > Quelle: Epic 6, Task T6.5 (`UserStories/epics/epic-06-erinnerungen-warnungen.openspec.md`), ADR 0003 („Push-Zustellung (FCM/APNs) ist eine Folge-Change“).
 > Abhängigkeiten: Epic 1 (Auth), Epic 6 T6.1–T6.4 (gespeicherte Benachrichtigungen, abgeschlossen).
@@ -378,11 +378,11 @@ Entfällt.
 - Risiken: Apple Developer Account und Firebase-Projekt nötig; Simulatoren liefern ggf. kein echtes iOS-Token; Mehrinstanzbetrieb kann Doppel-Pushes erzeugen (ADR 0003).
 
 ## 8. Tasks (Implementierungs-Checkliste)
-- [ ] 1. (architect) ADR 0009 Push-Anbieter, Versand, Datenschutz; Offene Fragen klären
-- [ ] 2. (backend) Tests (Red) für Geräte-Endpunkte, Zuordnung, Fremdzugriff, Validierung, Zustellung (mit Fake `IPushSender`)
-- [ ] 3. (backend) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
-- [ ] 4. (backend) `DevicesController`, OpenAPI inkl. `problem+json`-Beispielen
-- [ ] 5. (backend/frontend) Contracts: `IDeviceApi` (Refit) und DTOs
+- [x] 1. (architect) ADR 0009 Push-Anbieter, Versand, Datenschutz; Offene Fragen klären
+- [x] 2. (backend) Tests (Red) für Geräte-Endpunkte, Zuordnung, Fremdzugriff, Validierung, Zustellung (mit Fake `IPushSender`)
+- [ ] 3. (backend, teilweise: alles außer den echten Sendern) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
+- [x] 4. (backend) `DevicesController`, OpenAPI inkl. `problem+json`-Beispielen
+- [x] 5. (backend/frontend) Contracts: `IDeviceApi` (Refit) und DTOs
 - [ ] 6. (sec) Review: Secrets, Token nicht im Log, Eigentümerprüfung, Datenschutz der Push-Texte
 - [ ] 7. (frontend) Tests (Red) in `Tests/CleanArchitecture.Maui.Tests`: Einwilligung, Statusmaschine, Registrierung/Wechsel/Entfernen, Offline-Vormerkung, Abmelden-Reihenfolge, DE/EN-Parität
 - [ ] 8. (frontend) `Maui.Core`-Services und ViewModel; `ProfilePage`-Abschnitt; `Strings.resx` DE/EN
@@ -391,10 +391,10 @@ Entfällt.
 - [ ] 11. (devops) Secrets/Konfiguration für FCM/APNs in Aspire/CD, Dokumentation der Einrichtung
 - [ ] 12. (qa) Test auf echten Geräten (iOS, Android 13+ und älter), Protokoll in `docs/`; E2E gegen die API
 - [ ] 13. (doc) README/`docs` um Push-Einrichtung ergänzen
-- [ ] 14. (backend) Gerätelimit 5, Umordnung von Token/Endpoint, Bereinigung nach 60 Tagen (Hosted Service, `TimeProvider`), Tests (Red) zuerst
-- [ ] 15. (backend) Registrierungen auf Plattform `web` erweitern (Subscription-Felder, Validierung), VAPID-Konfiguration (privater Schlüssel nur per Secret), Web-Push-Sender (hinter `IPushSender`)
-- [ ] 16. (backend) Outbox für kritische Hinweise: Entität `PushDelivery` (Status, Versuche, nächster Versuch, Fehlercode), Eintrag in derselben Transaktion, Dispatcher mit Backoff und Sperre je Auftrag (`SKIP LOCKED`), Migration, Tests (Neustart, Backoff, `Failed`, Doppelzustellung); Ergänzung von ADR 0003 zum Mehrinstanzbetrieb
-- [ ] 17. (backend) Repository-Methode „alle Registrierungen und offenen Aufträge eines Nutzers löschen“, getestet; Verdrahtung mit Konto-Löschen, sobald dieses existiert (Abhängigkeit, siehe Requirement)
+- [x] 14. (backend) Gerätelimit 5, Umordnung von Token/Endpoint, Bereinigung nach 60 Tagen (Hosted Service, `TimeProvider`), Tests (Red) zuerst
+- [ ] 15. (backend, teilweise: Subscription, Validierung, öffentlicher Schlüssel; Sender fehlt) Registrierungen auf Plattform `web` erweitern (Subscription-Felder, Validierung), VAPID-Konfiguration (privater Schlüssel nur per Secret), Web-Push-Sender (hinter `IPushSender`)
+- [x] 16. (backend) Outbox für kritische Hinweise: Entität `PushDelivery` (Status, Versuche, nächster Versuch, Fehlercode), Eintrag in derselben Transaktion, Dispatcher mit Backoff und Sperre je Auftrag (`SKIP LOCKED`), Migration, Tests (Neustart, Backoff, `Failed`, Doppelzustellung); Ergänzung von ADR 0003 zum Mehrinstanzbetrieb
+- [x] 17. (backend) Repository-Methode „alle Registrierungen und offenen Aufträge eines Nutzers löschen“, getestet; Verdrahtung mit Konto-Löschen, sobald dieses existiert (Abhängigkeit, siehe Requirement)
 - [ ] 18. (frontend) Web: Tests (bUnit, Interop-Fake) für Einwilligung, Statuszustände, Subscribe/Unsubscribe, Abmelden-Reihenfolge, Vormerkung, nicht unterstützter Browser, DE/EN-Parität; `service-worker.js`, JS-Interop `IPushInterop`, Abschnitt in `Profile.razor`, `SharedResource` DE/EN, ARIA (`fieldset`/`legend`, `aria-live`, Labels, Tastatur)
 - [ ] 19. (qa) Web-Push im Browser prüfen (Chrome, Firefox, Safari soweit unterstützt), axe-Lauf für den neuen Abschnitt, Eintrag in `docs/a11y/`
 - [ ] 20. (devops/architect) Zielplattformen in `CleanArchitecture.Presentation.Maui.csproj` klären: `net10.0-maccatalyst` und `net10.0-windows…` sind dort als Targets enthalten, Push ist dort nicht unterstützt; ob die Targets entfernt werden, ist separat zu entscheiden (nicht Teil dieser Change)

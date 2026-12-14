@@ -25,6 +25,8 @@ public static class DependencyInjection
         builder.AddNpgsqlDbContext<AddPostgresSqlDbContext>(DatabaseName);
         builder.Services.AddScoped<IBloodPressureRepository, BloodPressureRepository>();
         builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+        builder.Services.AddScoped<IDeviceRepository, DeviceRepository>();
+        builder.Services.AddScoped<IPushDeliveryRepository, PushDeliveryRepository>();
         builder.Services.AddScoped<IReminderRepository, ReminderRepository>();
         builder.Services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         builder.Services.AddScoped<ILegacyDataClaimer, LegacyDataClaimer>();

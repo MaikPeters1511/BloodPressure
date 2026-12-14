@@ -45,6 +45,20 @@ public class OpenApiProblemExamplesTests
     }
 
     [Test]
+    [Arguments("put")]
+    [Arguments("delete")]
+    public async Task DeviceOperations_DocumentNoMeasurementConflict(string method)
+    {
+        var doc = await LoadDocumentAsync();
+
+        var responses = doc.GetProperty("paths").GetProperty("/api/v1/devices/{installationId}").GetProperty(method)
+            .GetProperty("responses");
+
+        await Assert.That(responses.TryGetProperty("412", out _)).IsFalse();
+        await Assert.That(responses.TryGetProperty("401", out _)).IsTrue();
+    }
+
+    [Test]
     public async Task ListOperation_DocumentsPagingParametersAndEnvelope()
     {
         var doc = await LoadDocumentAsync();

@@ -1,3 +1,4 @@
+using CleanArchitecture.Application.Push;
 using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Domain.IRepository;
 using Microsoft.Extensions.Logging;
@@ -14,6 +15,7 @@ public sealed class ReminderProcessor(
     IBloodPressureRepository measurements,
     INotificationRepository notifications,
     TimeProvider timeProvider,
+    ReminderPushNotifier push,
     ILogger<ReminderProcessor> logger)
 {
     public static readonly TimeSpan SuppressWindow = TimeSpan.FromHours(2);
@@ -63,6 +65,7 @@ public sealed class ReminderProcessor(
             if (recent.TotalCount == 0)
             {
                 await notifications.AddAsync(Notification.ForReminder(reminder.UserId, nowUtc.UtcDateTime), ct);
+                await push.NotifyAsync(reminder.UserId, ct);
             }
         }
     }

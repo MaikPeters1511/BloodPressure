@@ -27,6 +27,9 @@ public static class DependencyInjection
         services.AddRefitGeneratedClient<IInsightApi>(ContractsJsonContext.Default)
             .ConfigureHttpClient(c => c.BaseAddress = baseAddress)
             .AddHttpMessageHandler<BearerTokenHandler>();
+        services.AddRefitGeneratedClient<IDeviceApi>(ContractsJsonContext.Default)
+            .ConfigureHttpClient(c => c.BaseAddress = baseAddress)
+            .AddHttpMessageHandler<BearerTokenHandler>();
         services.AddRefitGeneratedClient<INotificationApi>(ContractsJsonContext.Default)
             .ConfigureHttpClient(c => c.BaseAddress = baseAddress)
             .AddHttpMessageHandler<BearerTokenHandler>();

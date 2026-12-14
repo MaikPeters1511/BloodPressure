@@ -14,6 +14,9 @@ public static class DependencyInjection
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<Reminders.ReminderProcessor>();
+        services.AddScoped<Push.PushDispatcher>();
+        services.AddScoped<Push.ReminderPushNotifier>();
+        services.TryAddSingleton<Push.IPushSender, Push.UnconfiguredPushSender>();
         services.AddValidatorsFromAssemblyContaining<ILegacyDataClaimer>(ServiceLifetime.Singleton);
         return services;
     }

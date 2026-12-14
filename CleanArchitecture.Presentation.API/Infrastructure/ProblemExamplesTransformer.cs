@@ -48,7 +48,7 @@ public static class ProblemExamplesTransformer
             Add(operation, "404", "Nicht gefunden", new JsonObject { ["title"] = "Not Found", ["status"] = 404 });
         }
 
-        if (method is "PUT" or "DELETE")
+        if (method is "PUT" or "DELETE" && !path.StartsWith("api/v1/devices", StringComparison.OrdinalIgnoreCase))
         {
             Add(operation, "412", "Veralteter Stand (If-Match)", new JsonObject
             {
