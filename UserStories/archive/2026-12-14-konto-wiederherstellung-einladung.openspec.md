@@ -1,7 +1,7 @@
 # Change: Passwort vergessen und Einladungscode für die Registrierung
 
-> **Status:** in-progress
-> Ablage: `UserStories/konto-wiederherstellung-einladung.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-konto-wiederherstellung-einladung.openspec.md`)
+> **Status:** archived (2026-12-14)
+> Ablage: `UserStories/archive/2026-12-14-konto-wiederherstellung-einladung.openspec.md` · Requirements in `UserStories/specs/konto.openspec.md`
 > Bezug: ADR 0006, Fragen 6 (Wiederherstellung) und 7 (Einladungscode); OWASP-Bericht R-07.
 
 ## 1. Proposal (Why & What)

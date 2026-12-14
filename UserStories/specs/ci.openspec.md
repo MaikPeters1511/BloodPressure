@@ -18,7 +18,7 @@ Das System SHALL den Workflow `ci.yml` bei jedem `pull_request` gegen `main` und
 - **THEN** wird der ältere Lauf abgebrochen und nur der neue ausgeführt
 
 #### Requirement: Build und Tests des Backends
-Das System SHALL mit .NET 10 die Backend-Projekte (Domain, Application, Contracts, Infrastructure, API, ServiceDefaults, AppHost) restoren und im Release-Modus bauen und danach alle Tests aus `Tests/` ausführen. Der Lauf SHALL fehlschlagen, wenn der Build Fehler hat oder ein Test fehlschlägt.
+Das System SHALL mit .NET 11 die Backend-Projekte (Domain, Application, Contracts, Infrastructure, API, ServiceDefaults, AppHost) restoren und im Release-Modus bauen und danach alle Tests aus `Tests/` ausführen. Der Lauf SHALL fehlschlagen, wenn der Build Fehler hat oder ein Test fehlschlägt.
 
 ##### Scenario: Alles grün
 - **GIVEN** ein Stand ohne Build- und Testfehler

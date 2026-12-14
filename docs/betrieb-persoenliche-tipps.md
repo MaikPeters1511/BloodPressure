@@ -57,6 +57,20 @@ Inhaltlich bleiben die Tipps sehr allgemein, unterscheiden sich zwischen 116/68 
 
 Beobachtet: Die .NET-Bibliothek reicht `minItems`/`maxItems` nur als Beschreibungstext weiter. Ohne Anzahl im Prompt lieferte Gemma eine leere Liste; die Anzahl steht deshalb im Prompt, und die Antwortprüfung verwirft leere oder zu lange Listen.
 
+## Qualitätsschwelle mit festen Profilen (2026-12-14)
+`TipQualitySet` enthält 12 synthetische Profile; 8 davon gehen ans Modell (nicht bei zu wenigen Messungen oder stark erhöhten Werten), je auf Deutsch und Englisch. Bestanden heißt: **jede** Antwort besteht die automatische Prüfung.
+
+| Modell | angenommen | Antwortzeit (M5 Pro, 24 GB) | Schwelle |
+|---|---|---|---|
+| `llama-3.2-3b-instruct` | 6 von 16 | Median 2,9 s, höchstens 3,7 s | nicht bestanden |
+| `gemma-4-e4b-it-mlx` | 13 von 16 | Median 3,6 s, höchstens 6,2 s | nicht bestanden |
+
+Die drei verworfenen Antworten von Gemma (Deutsch) enthielten Tipps wie „Alkohol in Maßen genießen … Wenn du Alkohol trinkst“. Vermutlich greift der Wortfilter gegen Trinkempfehlungen bei „trinkst“; der Rat widerspricht allerdings auch dem Regelkatalog („je weniger, desto besser“).
+
+```bash
+LMSTUDIO_URL=http://localhost:1234/v1 LMSTUDIO_MODEL=gemma-4-e4b-it-mlx LMSTUDIO_REPORT=qualitaet.txt dotnet test --project Tests/CleanArchitecture.Tests -- --treenode-filter "/*/*/LmStudioQualityGateTests/*"
+```
+
 ## Serverbetrieb
 Für einen Server ist LM Studio nicht gedacht. Infrage kommt ein anderer Dienst mit OpenAI-kompatibler Schnittstelle (zum Beispiel der Server von llama.cpp oder vLLM) hinter derselben Konfiguration. **Beides wurde nicht erprobt.** Liegt der Dienst nicht auf demselben Rechner, verlassen Daten den Rechner; dafür braucht es in Produktion `Llm__AllowRemote=true`, sonst startet die API nicht.
 
