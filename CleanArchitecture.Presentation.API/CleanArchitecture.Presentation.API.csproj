@@ -18,8 +18,8 @@
     </PackageReference>
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
-    <PackageReference Include="WolverineFx" Version="6.68.1" />
-    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.68.1" />
+    <PackageReference Include="WolverineFx" Version="7.1.1" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.1.1" />
   </ItemGroup>
 
   <!-- Roslyn auf einem Stand halten: EF Core Design verlangt 5.9.0, JasperFx.RuntimeCompiler (WolverineFx.RuntimeCompilation)
