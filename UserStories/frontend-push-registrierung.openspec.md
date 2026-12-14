@@ -187,7 +187,7 @@ Das System SHALL beim Löschen eines Nutzerkontos alle Geräte-Token und Web-Sub
 - **THEN** antwortet die API mit 400 und Feldmeldung `platform`
 
 #### Requirement: Push-Zustellung der Hinweise (Backend)
-Das System SHALL für jede neu gespeicherte Benachrichtigung (Typ `CriticalReading`, `MeasurementReminder`) eine Push-Nachricht an alle registrierten Geräte des Nutzers senden. Titel und Text SHALL in der gespeicherten Kultur des Geräts stehen, die Kategorie, aber keine Messwerte, Profildaten oder personenbezogene Angaben enthalten (Sperrbildschirm-Vorschau, ADR 0003) und bei `CriticalReading` den Hinweis „keine ärztliche Beratung“ tragen. Ein Push-Fehler SHALL die Messung und die gespeicherte Benachrichtigung nicht beeinträchtigen. Ungültige Tokens/Subscriptions (vom Anbieter gemeldet, z. B. 404/410) SHALL gelöscht werden.
+Das System SHALL für jede neu gespeicherte Benachrichtigung (Typ `CriticalReading`, `MeasurementReminder`) eine Push-Nachricht an alle registrierten Geräte des Nutzers senden. Titel und Text SHALL in der gespeicherten Kultur des Geräts stehen und für jeden Typ gleich lauten („Neuer Hinweis in der App“ / „New notice in the app“). Sie SHALL NOT Kategorie, Typ, Messwerte, Profildaten oder personenbezogene Angaben enthalten (Sperrbildschirm-Vorschau, ADR 0003). Der Hinweis „keine ärztliche Beratung“ steht bei kritischen Werten in der App, nicht in der Push-Nachricht. Ein Push-Fehler SHALL die Messung und die gespeicherte Benachrichtigung nicht beeinträchtigen. Ungültige Tokens/Subscriptions (vom Anbieter gemeldet, z. B. 404/410) SHALL gelöscht werden.
 
 **Kritische Hinweise (`CriticalReading`):** Der Versand SHALL persistent erfolgen (Outbox): Der Zustellauftrag je Gerät wird in derselben Transaktion wie Messung und Benachrichtigung gespeichert, mit Status (`Pending`, `Sent`, `Failed`), Versuchszahl, nächstem Versuchszeitpunkt und letztem Fehlercode (ohne Token). Ein Dispatcher SHALL offene Aufträge nach Neustart weiterverarbeiten und mit Backoff wiederholen, bis `Sent` (Annahme durch den Anbieter) oder die maximale Zahl Versuche/Dauer erreicht ist (`Failed`, Werte konfigurierbar, Festlegung im ADR). Eine Zustellbestätigung gilt als Annahme durch den Anbieter; eine Geräte-Empfangsbestätigung ist nicht gefordert (siehe Offene Frage 8a). Der Zustellstatus SHALL für Betrieb/Tests abfragbar sein und ein dauerhaftes `Failed` SHALL als Warnung geloggt werden (ohne Token, ohne Messwerte). Mehrinstanzbetrieb: Aufträge dürfen nicht doppelt gesendet werden (Sperre je Auftrag, z. B. `FOR UPDATE SKIP LOCKED`).
 
@@ -196,7 +196,7 @@ Das System SHALL für jede neu gespeicherte Benachrichtigung (Typ `CriticalReadi
 ##### Scenario: Kritischer Wert
 - **GIVEN** ein Nutzer mit einem registrierten Gerät
 - **WHEN** eine Messung der Kategorie Grad 3 gespeichert wird
-- **THEN** erhält das Gerät genau eine Push-Nachricht ohne Zahlenwerte und mit Haftungshinweis
+- **THEN** erhält das Gerät genau eine Push-Nachricht mit dem allgemeinen Text, ohne Kategorie und ohne Zahlenwerte
 
 ##### Scenario: Erinnerung fällig
 - **GIVEN** eine Erinnerung 08:00 und ein registriertes Gerät
@@ -307,6 +307,19 @@ Das System SHALL in der Blazor-Oberfläche (Profil & Einstellungen, Abschnitt �
 - **WHEN** der Versand scheitert
 - **THEN** wird sie serverseitig gelöscht, und beim nächsten Seitenaufruf mit aktivem Push erneuert die Seite die Subscription
 
+#### Requirement: Freigabe vor Aktivierung
+Das System SHALL Push standardmäßig abgeschaltet lassen (`Push__Enabled=false`), bis Datenschutztext und Einwilligung fachkundig geprüft sind. Abgeschaltet SHALL die API die Geräte-Endpunkte mit 404 beantworten und nichts versenden; MAUI und Web SHALL keinen Push-Schalter zeigen und keine Berechtigung anfragen.
+
+##### Scenario: Abgeschaltet (API)
+- **GIVEN** `Push__Enabled` ist nicht gesetzt
+- **WHEN** ein angemeldeter Nutzer `PUT …/devices/{id}` aufruft oder ein kritischer Wert gespeichert wird
+- **THEN** antwortet die API mit 404 bzw. speichert nur die Benachrichtigung, und es wird nichts versendet
+
+##### Scenario: Abgeschaltet (Oberfläche)
+- **GIVEN** Push ist abgeschaltet
+- **WHEN** die Einstellungen geöffnet werden
+- **THEN** erscheint kein Push-Schalter und es wird keine Berechtigung angefragt
+
 #### Requirement: Plattformumfang
 Das System SHALL Push für **iOS, Android und Web** unterstützen. Mac Catalyst und Windows SHALL NOT unterstützt werden: dort wird kein Push-Schalter angezeigt bzw. die Funktion ist ohne Fehler inaktiv (Erklärhinweis). Die Mindestversionen Android 21 und iOS 15 (aus der `.csproj`) bleiben bestehen.
 
@@ -348,7 +361,7 @@ _Entfällt._
   - `DeviceRegistration`: `Id` (Guid, = installationId), `UserId`, `Token` (string, eindeutig; bei `web` der Subscription-Endpoint), `P256dh`/`Auth` (nur `web`), `Platform` (`ios`/`android`/`web`), `Culture`, `CreatedAt`, `UpdatedAt`. Index auf `UserId`.
   - `PushDelivery` (Outbox, nur kritische Hinweise): `Id`, `NotificationId`, `DeviceRegistrationId`, `Status` (`Pending`/`Sent`/`Failed`), `Attempts`, `NextAttemptAt`, `LastError` (Code, ohne Token), `CreatedAt`, `SentAt`.
   - Zusätzlicher Endpunkt für Web: öffentlicher VAPID-Schlüssel (siehe Offene Frage 13).
-- **Zustellung:** Port in Application (z. B. `IPushSender`), Implementierung in Infrastructure (FCM für Android, APNs für iOS, ggf. FCM für beide); Zugangsdaten nur über Environment Variables/Secret Manager, nie im Code.
+- **Zustellung:** Port in Application (z. B. `IPushSender`), Implementierung in Infrastructure (FCM für Android, APNs direkt für iOS); Zugangsdaten nur über Environment Variables/Secret Manager, nie im Code.
 - **OpenAPI:** neue Endpunkte mit `problem+json`-Beispielen dokumentieren (wie bestehende).
 - Backend-Aufgabe nötig, da in Epic 6 (T6.1–T6.4) nicht vorhanden.
 
@@ -356,7 +369,7 @@ _Entfällt._
 Entfällt.
 
 ## 7. Design (Technischer Ansatz)
-- Neuer ADR `docs/adr/0004-push-notifications.md` (architect-agent) vor der Umsetzung: Anbieterwahl (FCM direkt für beide Plattformen vs. FCM + APNs), Versand-Mechanik (nach Commit, Fehler dürfen die Transaktion nicht beeinflussen; Outbox ja/nein, vgl. ADR 0003 zu Mehrinstanzbetrieb), Retry, Token-Bereinigung.
+- Neuer ADR `docs/adr/0009-push-notifications.md` (architect-agent) vor der Umsetzung: Anbindung von FCM (Android) und APNs (iOS), Versand-Mechanik (nach Commit, Fehler dürfen die Transaktion nicht beeinflussen; Outbox, vgl. ADR 0003 zu Mehrinstanzbetrieb), Retry, Token-Bereinigung.
 - Outbox für kritische Hinweise: Auftrag je Registrierung in der Transaktion der Messung; Dispatcher als `BackgroundService` mit Sperre je Auftrag. Unkritische Erinnerungen bleiben im bestehenden `ReminderProcessor`-Pfad ohne Persistenz. Das erweitert ADR 0003 (Mehrinstanzbetrieb) und ist im neuen ADR zu begründen.
 - Web: Service Worker und Subscription über schlanke JS-Interop (`IPushInterop`) hinter einem Interface, damit bUnit mit Fakes testet.
 - Client-Zerlegung testbar: Logik (Einwilligung, Statusmaschine, Registrierung, Entfernen) in `Maui.Core` ohne MAUI-Abhängigkeit mit Fakes; plattformnahe Teile (Berechtigung, Token-Abruf, Systemeinstellungen) hinter Interfaces.
@@ -365,7 +378,7 @@ Entfällt.
 - Risiken: Apple Developer Account und Firebase-Projekt nötig; Simulatoren liefern ggf. kein echtes iOS-Token; Mehrinstanzbetrieb kann Doppel-Pushes erzeugen (ADR 0003).
 
 ## 8. Tasks (Implementierungs-Checkliste)
-- [ ] 1. (architect) ADR 0004 Push-Anbieter, Versand, Datenschutz; Offene Fragen klären
+- [ ] 1. (architect) ADR 0009 Push-Anbieter, Versand, Datenschutz; Offene Fragen klären
 - [ ] 2. (backend) Tests (Red) für Geräte-Endpunkte, Zuordnung, Fremdzugriff, Validierung, Zustellung (mit Fake `IPushSender`)
 - [ ] 3. (backend) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
 - [ ] 4. (backend) `DevicesController`, OpenAPI inkl. `problem+json`-Beispielen
@@ -373,7 +386,7 @@ Entfällt.
 - [ ] 6. (sec) Review: Secrets, Token nicht im Log, Eigentümerprüfung, Datenschutz der Push-Texte
 - [ ] 7. (frontend) Tests (Red) in `Tests/CleanArchitecture.Maui.Tests`: Einwilligung, Statusmaschine, Registrierung/Wechsel/Entfernen, Offline-Vormerkung, Abmelden-Reihenfolge, DE/EN-Parität
 - [ ] 8. (frontend) `Maui.Core`-Services und ViewModel; `ProfilePage`-Abschnitt; `Strings.resx` DE/EN
-- [ ] 9. (frontend) Plattformcode iOS (Capability, Entitlements, Registrierung) und Android (`POST_NOTIFICATIONS`, Firebase-Konfiguration); Tippen auf Push öffnet Hinweise
+- [ ] 9. (frontend) Plattformcode iOS (Capability, Entitlements, Registrierung) und Android (`POST_NOTIFICATIONS`, Firebase-Konfiguration nur für Android); Tippen auf Push öffnet Hinweise
 - [ ] 10. (ux) A11y-Review: Erklärtext, Schalter, Ansagen, Zielgrößen
 - [ ] 11. (devops) Secrets/Konfiguration für FCM/APNs in Aspire/CD, Dokumentation der Einrichtung
 - [ ] 12. (qa) Test auf echten Geräten (iOS, Android 13+ und älter), Protokoll in `docs/`; E2E gegen die API
@@ -402,17 +415,17 @@ Entfällt.
 - [ ] Spec archiviert (Status `archived`), Requirements in `UserStories/specs/maui-app.openspec.md` bzw. neue Capability-Spec übernommen; Epic 6 T6.5 abgehakt.
 
 ## 10. Offene Fragen
-1. **Push-Anbieter:** Nur FCM (auch für iOS über APNs-Anbindung) oder FCM + direkt APNs? Wer stellt Firebase-Projekt und Apple-Zugang (Developer Account, APNs-Schlüssel) bereit?
+1. **Push-Anbieter: Entschieden (2026-12-14).** FCM für Android, APNs direkt für iOS. Firebase-Projekt und Apple-Zugang (Developer Account, APNs-Schlüssel) stellt der Betreiber bereit; beides ist vor dem Test auf Geräten nötig.
 2. **Web-Push: Entschieden.** Ja, die Blazor-Oberfläche erhält Web-Push (Service Worker, Push-API/VAPID); das Backend bildet Web-Subscriptions ab.
 3. **Gerätelimit: Entschieden.** Höchstens 5 Registrierungen je Nutzer (Geräte inkl. Web). Offen bleibt (Frage 12) das Verhalten bei Überschreitung.
-4. **Inhalt der Push-Nachricht:** Reicht ein generischer Text mit Kategorie („Erhöhter Blutdruck erkannt, bitte prüfen. Keine ärztliche Beratung.“) oder soll der Text nur „Neuer Hinweis in der App“ lauten (maximaler Datenschutz auf dem Sperrbildschirm)? Wer formuliert die finalen DE/EN-Texte, und wird die Sprache der Gerätekultur oder der App-Spracheinstellung (nur lokal gespeichert) verwendet?
-5. **Rechtliches:** Genügt der Erklärtext als Einwilligung, oder wird eine Datenschutzerklärung/Freigabe benötigt (Gesundheitsdaten, Übermittlung an Google/Apple)?
+4. **Inhalt der Push-Nachricht: Entschieden (2026-12-14).** Nur der allgemeine Text „Neuer Hinweis in der App“ / „New notice in the app“, ohne Kategorie. Sprache laut registrierter Gerätekultur.
+5. **Rechtliches: Entschieden (2026-12-14).** Mit Erklärtext entwickeln; für echte Nutzer bleibt Push aus, bis Datenschutztext und Einwilligung fachkundig geprüft sind (Requirement „Freigabe vor Aktivierung“). Wer prüft, ist noch offen.
 6. **Konto löschen: Entschieden.** Beim Löschen des Kontos werden alle Geräte-Token/Subscriptions mitgelöscht. Abhängigkeit: Ein Konto-Löschen existiert noch nicht (Folge-Epic laut `profil-einstellungen`); Task 17 bereitet die Löschung vor.
 7. **Abmelden ohne Netz / fehlgeschlagene Token-Erneuerung: Entschieden.** Lokale Vormerkung plus Umzuordnung des Tokens beim nächsten Nutzer, zusätzlich serverseitige Bereinigung nach Ablauf (60 Tage ohne Aktualisierung, konfigurierbar).
 8. **Zustellgarantie: Entschieden.** Kritische Hinweise: Outbox mit Retry, Persistenz und Zustellstatus (Pflicht). Unkritische: Best Effort mit Retry. Offen bleibt 8a.
 8a. **Reichweite der Zustellbestätigung:** Genügt als „zugestellt“ die Annahme durch FCM/APNs/Web-Push-Dienst (so spezifiziert), oder wird zusätzlich eine Empfangsbestätigung vom Gerät gefordert? Welche Werte gelten für maximale Versuche, Backoff und Gesamtdauer?
 9. **Zielplattformen: Entschieden.** Nur iOS, Android und Web; Mac Catalyst und Windows werden nicht unterstützt. Ob die Targets aus der `.csproj` entfernt werden, ist separat zu klären (Task 20).
 10. **Mindestversionen: Entschieden.** Android 21 und iOS 15 reichen. *Überholt durch die .NET-11-Umstellung (ADR 0007): Android mindestens API 24, iOS 15 bleibt.*
-11. **Erinnerungen vs. lokale Benachrichtigung:** Epic 6 liefert Erinnerungen serverseitig; sollen sie ohne Netz zusätzlich lokal geplant werden? Hier ausgeschlossen.
+11. **Erinnerungen vs. lokale Benachrichtigung: Entschieden (2026-12-14).** Keine lokale Planung, nur Push.
 12. **Verhalten beim sechsten Gerät:** Ablehnen (Vorschlag 409) oder ältestes Gerät ersetzen? Neu durch Frage 3.
-13. **Web-Push-Anbieter und Browser:** Welche Browser gelten als Mindestumfang (Safari/iOS-Web-Push nur als installierte Web-App)? Wo wird der öffentliche VAPID-Schlüssel ausgeliefert (Backend-Endpunkt oder `appsettings.json`)? Betrifft Frage 1 mit.
+13. **Web-Push-Anbieter und Browser:** Welche Browser gelten als Mindestumfang (Safari/iOS-Web-Push nur als installierte Web-App)? Wo wird der öffentliche VAPID-Schlüssel ausgeliefert (Backend-Endpunkt oder `appsettings.json`)?
