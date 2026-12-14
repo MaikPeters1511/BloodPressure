@@ -25,7 +25,11 @@ public sealed class DeviceRegistrationValidator : AbstractValidator<DeviceRegist
 
     private static bool IsKey(string? key) => !string.IsNullOrWhiteSpace(key) && key.Length <= MaxKeyLength;
 
-    // Der Server ruft diese Adresse später selbst auf: nur https mit DNS-Namen, nie IP-Adressen oder der eigene Rechner.
+    // Namen, die nur im eigenen Rechner oder Netz gelten.
+    private static readonly string[] LocalSuffixes = [".localhost", ".local", ".internal", ".home.arpa"];
+
+    // Der Server ruft diese Adresse später selbst auf: nur https auf dem Standardport mit öffentlichem DNS-Namen, nie
+    // IP-Adressen oder interne Namen. Das ersetzt keine Positivliste im Web-Push-Sender (ADR 0009).
     private static bool IsAllowedEndpoint(string? endpoint)
         => endpoint is { Length: <= MaxLength }
            && Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
@@ -33,5 +37,8 @@ public sealed class DeviceRegistrationValidator : AbstractValidator<DeviceRegist
            && uri.HostNameType == UriHostNameType.Dns
            && !IPAddress.TryParse(uri.Host, out _)
            && !uri.IsLoopback
-           && uri.Host.Contains('.');
+           && uri.IsDefaultPort
+           && uri.Host.Contains('.')
+           && !uri.Host.EndsWith('.')
+           && !LocalSuffixes.Any(suffix => uri.Host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
 }

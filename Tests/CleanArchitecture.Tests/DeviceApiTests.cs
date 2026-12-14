@@ -208,6 +208,12 @@ public class DeviceApiTests(PostgresFixture postgres)
     [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"http://push.example.test/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
     [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://127.0.0.1/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
     [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://localhost/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://localhost./1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://api.localhost/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://db.internal/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://printer.local/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://router.home.arpa/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
+    [Arguments("""{"platform":"web","culture":"de","subscription":{"endpoint":"https://push.example.test:5432/1","keys":{"p256dh":"k","auth":"a"}}}""", "subscription")]
     public async Task Put_InvalidInput_Returns400WithTheField(string json, string field)
     {
         await using var factory = await RealApiHarness.StartAsync(postgres, Enabled);
