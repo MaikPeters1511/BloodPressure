@@ -1,6 +1,7 @@
 using CleanArchitecture.Application.Push;
 using CleanArchitecture.Application.Tips;
 using CleanArchitecture.Infrastructure.Insights;
+using CleanArchitecture.Domain.IRepository;
 using CleanArchitecture.Application;
 using CleanArchitecture.Application.BloodPressures;
 using CleanArchitecture.Infrastructure;
@@ -293,6 +294,30 @@ app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>()
             }
         }
 
+        // Ein neues Passwort beendet alle Sitzungen: Auch die angemeldeten Geräte erhalten dann keine Push-Hinweise mehr,
+        // sonst bliebe ein mit fremdem Token registriertes Gerät aktiv. Die Apps melden sich beim nächsten Start neu an.
+        if (inner is IStatusCodeHttpResult { StatusCode: null or (>= 200 and < 300) })
+        {
+            var users = http.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
+            IdentityUser? changed = null;
+            if (path.EndsWith("/resetPassword", StringComparison.OrdinalIgnoreCase)
+                && invocation.Arguments.OfType<ResetPasswordRequest>().FirstOrDefault() is { } reset)
+            {
+                changed = await users.FindByEmailAsync(reset.Email);
+            }
+            else if (path.EndsWith("/manage/info", StringComparison.OrdinalIgnoreCase)
+                     && invocation.Arguments.OfType<InfoRequest>().FirstOrDefault() is { NewPassword.Length: > 0 })
+            {
+                changed = await users.GetUserAsync(http.User);
+            }
+
+            if (changed is not null)
+            {
+                await http.RequestServices.GetRequiredService<IDeviceRepository>()
+                    .DeleteAllForUserAsync(changed.Id, http.RequestAborted);
+            }
+        }
+
         // Altdaten ohne Besitzer gehören dem ersten Nutzer, der seine E-Mail-Adresse bestätigt (nicht schon bei der Registrierung).
         if (path.EndsWith("/confirmEmail", StringComparison.OrdinalIgnoreCase)
             && inner is IStatusCodeHttpResult { StatusCode: null or (>= 200 and < 300) } // ohne Angabe: 200
@@ -304,12 +329,15 @@ app.MapGroup("/api/auth").MapIdentityApi<IdentityUser>()
 
         return result;
     });
-// Abmelden: rotiert den SecurityStamp. Dadurch werden alle Refresh-Tokens des Nutzers ungültig
+// Abmelden: entfernt die Push-Geräte und rotiert den SecurityStamp. Dadurch werden alle Refresh-Tokens des Nutzers ungültig
 // (die Identity-API prüft ihn beim Erneuern); ein bereits ausgestelltes Access-Token läuft erst nach seiner Lebensdauer ab.
-app.MapPost("/api/auth/logout", async (ClaimsPrincipal principal, UserManager<IdentityUser> users) =>
+app.MapPost("/api/auth/logout", async (
+    ClaimsPrincipal principal, UserManager<IdentityUser> users, IDeviceRepository devices, CancellationToken ct) =>
 {
     if (await users.GetUserAsync(principal) is { } user)
     {
+        // Zuerst die Geräte: Schlägt das fehl, ist die Abmeldung nicht durch und kann wiederholt werden.
+        await devices.DeleteAllForUserAsync(user.Id, ct);
         await users.UpdateSecurityStampAsync(user);
     }
 

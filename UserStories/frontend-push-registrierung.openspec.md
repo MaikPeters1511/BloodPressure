@@ -148,6 +148,24 @@ Das System SHALL `PUT /api/v1/devices/{installationId}` (legt an oder aktualisie
 - **WHEN** die Bereinigung läuft (Zeit über `TimeProvider`)
 - **THEN** ist sie gelöscht, jüngere Registrierungen bleiben
 
+#### Requirement: Registrierungen beim Ende aller Sitzungen entfernen (Backend)
+Das System SHALL beim Abmelden (`POST /api/auth/logout`), bei einem erfolgreichen Passwortwechsel und bei einem erfolgreichen Passwort-Reset alle Registrierungen und offenen Zustellaufträge dieses Nutzers löschen. Ein fehlgeschlagener Versuch SHALL nichts löschen. Die Clients registrieren sich beim nächsten Start mit aktivem Push erneut.
+
+##### Scenario: Abmelden
+- **GIVEN** ein Nutzer mit zwei Registrierungen
+- **WHEN** er sich abmeldet
+- **THEN** existiert keine Registrierung dieses Nutzers mehr, die anderer Nutzer bleiben
+
+##### Scenario: Neues Passwort
+- **GIVEN** ein Nutzer mit Registrierungen
+- **WHEN** er sein Passwort ändert oder zurücksetzt
+- **THEN** sind alle seine Registrierungen gelöscht
+
+##### Scenario: Fehlversuch
+- **GIVEN** ein Nutzer mit Registrierungen
+- **WHEN** der Passwortwechsel oder -Reset abgelehnt wird
+- **THEN** bleiben die Registrierungen bestehen
+
 #### Requirement: Registrierungen beim Löschen des Kontos entfernen
 Das System SHALL beim Löschen eines Nutzerkontos alle Geräte-Token und Web-Subscriptions dieses Nutzers mitlöschen (inklusive offener Outbox-Einträge der Zustellung). **Abhängigkeit:** Ein Konto-Löschen existiert derzeit nicht (in `profil-einstellungen` ausdrücklich ausgeschlossen, als Folge-Epic vorgesehen). Bis dahin SHALL die Löschung der Registrierungen auf Anwendungsebene so vorbereitet sein (Repository-Methode „alle Registrierungen eines Nutzers löschen“, getestet); die Verdrahtung erfolgt mit dem Konto-Löschen.
 
@@ -383,7 +401,7 @@ Entfällt.
 - [ ] 3. (backend, teilweise: alles außer den echten Sendern) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
 - [x] 4. (backend) `DevicesController`, OpenAPI inkl. `problem+json`-Beispielen
 - [x] 5. (backend/frontend) Contracts: `IDeviceApi` (Refit) und DTOs
-- [ ] 6. (sec) Review: Secrets, Token nicht im Log, Eigentümerprüfung, Datenschutz der Push-Texte
+- [x] 6. (sec) Review: Secrets, Token nicht im Log, Eigentümerprüfung, Datenschutz der Push-Texte (Backend ohne Sender, 2026-12-14; Vorgaben für die Sender in ADR 0009)
 - [ ] 7. (frontend) Tests (Red) in `Tests/CleanArchitecture.Maui.Tests`: Einwilligung, Statusmaschine, Registrierung/Wechsel/Entfernen, Offline-Vormerkung, Abmelden-Reihenfolge, DE/EN-Parität
 - [ ] 8. (frontend) `Maui.Core`-Services und ViewModel; `ProfilePage`-Abschnitt; `Strings.resx` DE/EN
 - [ ] 9. (frontend) Plattformcode iOS (Capability, Entitlements, Registrierung) und Android (`POST_NOTIFICATIONS`, Firebase-Konfiguration nur für Android); Tippen auf Push öffnet Hinweise

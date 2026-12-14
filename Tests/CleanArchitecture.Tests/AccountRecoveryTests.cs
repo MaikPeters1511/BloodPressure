@@ -40,7 +40,7 @@ public class AccountRecoveryTests(PostgresFixture postgres)
     }
 
     /// <summary>Bestätigt die Adresse sofort (wie ApiFactory) und merkt sich zusätzlich Reset-Codes.</summary>
-    private sealed class AutoConfirmingCapture(CapturingEmailSender inner, ApiFactory factory) : IEmailSender<IdentityUser>
+    internal sealed class AutoConfirmingCapture(CapturingEmailSender inner, ApiFactory factory) : IEmailSender<IdentityUser>
     {
         public async Task SendConfirmationLinkAsync(IdentityUser user, string email, string confirmationLink)
         {
