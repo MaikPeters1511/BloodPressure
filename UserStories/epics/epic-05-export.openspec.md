@@ -60,7 +60,8 @@ _Entfällt._
 - [x] T5.1 (architect) Lizenz-/Bibliotheksentscheidung PDF (ADR)
 - [x] T5.2 (backend) Tests aus den Scenarios (Red)
 - [x] T5.3 (backend) CSV-Writer, PDF-Writer, Endpunkt
-- [ ] T5.4 (qa) PDF-Smoke (Öffnen, Seitenzahl), CSV in Excel/LibreOffice (offen: nur automatisierte Prüfung `%PDF`/Zeilen, keine manuelle Sichtprüfung)
+- [ ] T5.4 (qa) PDF-Smoke (Öffnen, Seitenzahl), CSV in Excel/LibreOffice
+  - PDF geprüft (2026-12-14): 60 Messungen, 2 Seiten mit wiederholtem Kopf und Seitenzahl; dabei gefunden und behoben: Kategorie stand als englische Kennung im deutschen Bericht. Offen: CSV in Excel/LibreOffice ansehen
 
 ## 6. Acceptance Criteria (DoD)
 - [x] Alle Scenarios als Tests grün (Gesamtsuite inkl. PostgreSQL-Tests).

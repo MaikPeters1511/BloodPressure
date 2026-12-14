@@ -137,3 +137,16 @@ public class ExportTests
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 }
+
+/// <summary>Der PDF-Bericht ist deutsch; die Kategorie darf nicht als technische Kennung erscheinen. Die CSV behält die Kennung.</summary>
+[Category("Unit")]
+public class PdfCategoryTextTests
+{
+    [Test]
+    [Arguments("NonElevated", "Nicht erhöht")]
+    [Arguments("Elevated", "Erhöht")]
+    [Arguments("Hypertension", "Bluthochdruck")]
+    [Arguments("Unbekannt", "Unbekannt")]
+    public async Task Category_IsShownInGerman(string category, string expected)
+        => await Assert.That(CleanArchitecture.Infrastructure.Export.PdfExportWriter.CategoryText(category)).IsEqualTo(expected);
+}
