@@ -1,6 +1,6 @@
 # Change: Push-Registrierung im Frontend (MAUI iOS/Android und Web)
 
-> **Status:** in-progress (Backend ohne echten Sender umgesetzt, abgeschaltet; Sender, Oberflächen und Gerätetests fehlen)
+> **Status:** in-progress (Backend mit Web-Push-Sender umgesetzt, abgeschaltet; FCM, APNs, Oberflächen und Gerätetests fehlen)
 > Ablage: `UserStories/frontend-push-registrierung.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-frontend-push-registrierung.openspec.md`)
 > Quelle: Epic 6, Task T6.5 (`UserStories/epics/epic-06-erinnerungen-warnungen.openspec.md`), ADR 0003 („Push-Zustellung (FCM/APNs) ist eine Folge-Change“).
 > Abhängigkeiten: Epic 1 (Auth), Epic 6 T6.1–T6.4 (gespeicherte Benachrichtigungen, abgeschlossen).
@@ -398,7 +398,7 @@ Entfällt.
 ## 8. Tasks (Implementierungs-Checkliste)
 - [x] 1. (architect) ADR 0009 Push-Anbieter, Versand, Datenschutz; Offene Fragen klären
 - [x] 2. (backend) Tests (Red) für Geräte-Endpunkte, Zuordnung, Fremdzugriff, Validierung, Zustellung (mit Fake `IPushSender`)
-- [ ] 3. (backend, teilweise: alles außer den echten Sendern) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
+- [ ] 3. (backend, teilweise: alles außer den Sendern für FCM und APNs) Domain/Application/Infrastructure: `DeviceRegistration`, Handler, Migration, `IPushSender`-Implementierung, Hook bei neuen Benachrichtigungen (kritischer Wert, `ReminderProcessor`), Token-Bereinigung, Retry
 - [x] 4. (backend) `DevicesController`, OpenAPI inkl. `problem+json`-Beispielen
 - [x] 5. (backend/frontend) Contracts: `IDeviceApi` (Refit) und DTOs
 - [x] 6. (sec) Review: Secrets, Token nicht im Log, Eigentümerprüfung, Datenschutz der Push-Texte (Backend ohne Sender, 2026-12-14; Vorgaben für die Sender in ADR 0009)
@@ -410,7 +410,7 @@ Entfällt.
 - [ ] 12. (qa) Test auf echten Geräten (iOS, Android 13+ und älter), Protokoll in `docs/`; E2E gegen die API
 - [ ] 13. (doc) README/`docs` um Push-Einrichtung ergänzen
 - [x] 14. (backend) Gerätelimit 5, Umordnung von Token/Endpoint, Bereinigung nach 60 Tagen (Hosted Service, `TimeProvider`), Tests (Red) zuerst
-- [ ] 15. (backend, teilweise: Subscription, Validierung, öffentlicher Schlüssel; Sender fehlt) Registrierungen auf Plattform `web` erweitern (Subscription-Felder, Validierung), VAPID-Konfiguration (privater Schlüssel nur per Secret), Web-Push-Sender (hinter `IPushSender`)
+- [x] 15. (backend) Registrierungen auf Plattform `web` erweitern (Subscription-Felder, Validierung), VAPID-Konfiguration (privater Schlüssel nur per Secret), Web-Push-Sender (hinter `IPushSender`)
 - [x] 16. (backend) Outbox für kritische Hinweise: Entität `PushDelivery` (Status, Versuche, nächster Versuch, Fehlercode), Eintrag in derselben Transaktion, Dispatcher mit Backoff und Sperre je Auftrag (`SKIP LOCKED`), Migration, Tests (Neustart, Backoff, `Failed`, Doppelzustellung); Ergänzung von ADR 0003 zum Mehrinstanzbetrieb
 - [x] 17. (backend) Repository-Methode „alle Registrierungen und offenen Aufträge eines Nutzers löschen“, getestet; Verdrahtung mit Konto-Löschen, sobald dieses existiert (Abhängigkeit, siehe Requirement)
 - [ ] 18. (frontend) Web: Tests (bUnit, Interop-Fake) für Einwilligung, Statuszustände, Subscribe/Unsubscribe, Abmelden-Reihenfolge, Vormerkung, nicht unterstützter Browser, DE/EN-Parität; `service-worker.js`, JS-Interop `IPushInterop`, Abschnitt in `Profile.razor`, `SharedResource` DE/EN, ARIA (`fieldset`/`legend`, `aria-live`, Labels, Tastatur)

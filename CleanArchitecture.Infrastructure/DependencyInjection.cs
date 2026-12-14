@@ -4,6 +4,7 @@ using CleanArchitecture.Infrastructure.Email;
 using CleanArchitecture.Infrastructure.Export;
 using CleanArchitecture.Domain.IRepository;
 using CleanArchitecture.Infrastructure.Persistence.PostgreSql;
+using CleanArchitecture.Infrastructure.Push;
 using CleanArchitecture.Infrastructure.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IExportWriter, CsvExportWriter>();
         builder.Services.AddSingleton<IExportWriter, PdfExportWriter>();
         builder.AddEmailSending();
+        builder.AddPushSending();
 
         return builder;
     }

@@ -28,12 +28,14 @@
 
 ## Folgen
 
-- Dieser Stand enthält **keinen echten Sender**. Ist `Push:Enabled=true` in Produktion ohne Sender konfiguriert, startet die
-  API nicht.
-- Vor dem Web-Push-Sender ist festzulegen, an welche Hosts gesendet werden darf: Der Subscription-Endpunkt kommt vom Client
-  (SSRF). Die API lehnt schon jetzt alles außer `https` auf dem Standardport mit öffentlichem DNS-Namen ab (keine
-  IP-Adressen, `.localhost`, `.local`, `.internal`, `.home.arpa`); das ersetzt keine Positivliste im Sender. Die Liste ist auch
-  nötig, weil ein hängender Endpunkt die Zustellung je Auftrag bis zu 30 Sekunden aufhält.
-- APNs und Web-Push tragen das Geheimnis in der URL. Die Sender müssen das Logging und Tracing von `HttpClient` für diese
-  Aufrufe abschalten oder filtern.
+- **Web-Push** ist umgesetzt (RFC 8291 und 8292 mit den Bausteinen von .NET, ohne Zusatzpaket, geprüft am Beispiel aus
+  RFC 8291). Für **FCM und APNs** gibt es noch keinen Sender: Aufträge an diese Geräte schlagen mit `NotConfigured` fehl.
+  Ist `Push:Enabled=true` in Produktion ohne jeden Sender konfiguriert, startet die API nicht.
+- Der Subscription-Endpunkt kommt vom Client (SSRF). Die API lehnt bei der Registrierung alles außer `https` auf dem
+  Standardport mit öffentlichem DNS-Namen ab (keine IP-Adressen, `.localhost`, `.local`, `.internal`, `.home.arpa`). Der Sender
+  spricht darüber hinaus nur die Hosts aus `Push:WebPush:AllowedHosts` an (Standard: die Push-Dienste von Chrome, Firefox,
+  Edge und Safari) und folgt keinen Weiterleitungen. Das verhindert auch, dass ein hängender fremder Endpunkt die Zustellung
+  für alle aufhält.
+- APNs und Web-Push tragen das Geheimnis in der URL. Der Web-Push-Sender nutzt deshalb einen eigenen `HttpClient` ohne
+  Logging, Traces und Wiederholungen; das gilt auch für den künftigen APNs-Sender.
 - Token und Subscription-Daten liegen im Klartext in PostgreSQL und erscheinen weder in Logs noch in Antworten.
