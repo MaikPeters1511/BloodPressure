@@ -1,6 +1,7 @@
 using System.Globalization;
 using CleanArchitecture.Application.Export;
 using CleanArchitecture.Contracts;
+using CleanArchitecture.Domain.Entities;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -54,6 +55,15 @@ public sealed class PdfExportWriter : IExportWriter
 
         return Task.CompletedTask;
     }
+
+    /// <summary>Gleiche Bezeichnungen wie in Web und App.</summary>
+    public static string CategoryText(string category) => category switch
+    {
+        nameof(BloodPressureCategory.NonElevated) => "Nicht erhöht",
+        nameof(BloodPressureCategory.Elevated) => "Erhöht",
+        nameof(BloodPressureCategory.Hypertension) => "Bluthochdruck",
+        _ => category
+    };
 
     private static string Period(ExportData data)
     {
@@ -120,7 +130,7 @@ public sealed class PdfExportWriter : IExportWriter
                 table.Cell().PaddingVertical(1).Text(item.Diastolisch.ToString(De));
                 table.Cell().PaddingVertical(1).Text(item.Pulse.ToString(De));
                 table.Cell().PaddingVertical(1).Text(item.Oxygen.ToString(De));
-                table.Cell().PaddingVertical(1).Text(item.Category);
+                table.Cell().PaddingVertical(1).Text(CategoryText(item.Category));
             }
         });
     }
