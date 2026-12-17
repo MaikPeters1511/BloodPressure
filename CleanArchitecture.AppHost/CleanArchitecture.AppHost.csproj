@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup>
